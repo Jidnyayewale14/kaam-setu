@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Dashboard, Appointments &amp; Customer Database — KAAM-SETU</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/main.css">
+  <style>
+    .cust-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 22px;
+      margin-top: 22px;
+      align-items: start;
+    }
+    .db-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .db-table th,
+    .db-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    .db-table th {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      background: var(--bg-inset);
+    }
+    @media (max-width: 920px) {
+      .cust-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="page-header">
+      <div class="container" style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;">
+        <div>
+          <div class="breadcrumb"><a href="index.html">Home</a> <span>/</span> <span>Customer Dashboard</span></div>
+          <h1 class="page-title">Customer Bookings, Hiring &amp; Customer Database</h1>
+          <p class="page-subtitle">Track booked worker appointments, manage posted jobs &amp; applicants, and inspect the verified Customer &amp; Contractor Database.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a href="auth.html" class="btn btn-navy btn-sm" id="custAuthCta">Customer Login / Register</a>
+          <a href="discover.html" class="btn btn-outline btn-sm">Book Workers</a>
+          <a href="post-job.html" class="btn btn-primary btn-sm">+ Post New Job</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="container cust-grid">
+      <!-- Left Column: Appointments, Posted Jobs & Customer Database -->
+      <div style="display:flex;flex-direction:column;gap:20px;">
+        <!-- Appointments -->
+        <section class="card reveal-up" style="padding:20px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
+            <h2 style="margin:0;font-size:18px;">Booked Worker Appointments</h2>
+            <a href="discover.html" class="btn btn-outline btn-sm">+ Book New Appointment</a>
+          </div>
+          <div id="appointmentsList" style="display:flex;flex-direction:column;gap:12px;"></div>
+        </section>
+
+        <!-- Posted Jobs & Applicants -->
+        <section class="card reveal-up" style="padding:20px;">
+          <h2 style="margin:0 0 14px;font-size:18px;">Posted Work Requirements &amp; Applicants</h2>
+          <div id="postedJobsList" style="display:flex;flex-direction:column;gap:16px;"></div>
+        </section>
+
+        <!-- Registered Customer Database -->
+        <section class="card reveal-up" id="customers" style="padding:20px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;">
+            <div>
+              <h2 style="margin:0;font-size:18px;">Registered Customer Database</h2>
+              <span style="font-size:12.5px;color:var(--text-muted);">Synced with backend JSON DB (`data/db.json`) &amp; authentication module</span>
+            </div>
+            <label class="sr-only" for="custSearchInput">Search registered customers by name, ID, or city</label>
+            <input type="search" id="custSearchInput" class="input" style="width:220px;padding:6px 10px;font-size:13px;" placeholder="Search customer or city...">
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="db-table">
+              <thead>
+                <tr>
+                  <th>Customer ID</th>
+                  <th>Name &amp; Account Type</th>
+                  <th>City &amp; Locality</th>
+                  <th>Bookings</th>
+                  <th>Joined</th>
+                </tr>
+              </thead>
+              <tbody id="customerDbTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Column: Active Session, Shortlist, Notifications -->
+      <aside style="display:flex;flex-direction:column;gap:18px;">
+        <section class="card reveal-up" style="padding:18px;" id="sessionCard"></section>
+
+        <section class="card reveal-up" style="padding:20px;">
+          <h2 style="margin:0 0 12px;font-size:17px;">Shortlisted Workers</h2>
+          <div id="shortlistBox" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </section>
+
+        <section class="card reveal-up" style="padding:20px;">
+          <h2 style="margin:0 0 12px;font-size:17px;">Hiring Notifications</h2>
+          <div id="custNotifications" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Confirm Job Completion & Leave Verified Review Dialog -->
+  <dialog class="ks-dialog" id="reviewDialog" aria-labelledby="reviewDialogTitle">
+    <div class="dialog-head">
+      <h3 id="reviewDialogTitle">Confirm Completed Job &amp; Submit Verified Review</h3>
+      <button type="button" class="btn btn-subtle btn-sm" id="closeRevX">Close</button>
+    </div>
+    <form id="reviewForm">
+      <div class="dialog-body" style="display:flex;flex-direction:column;gap:12px;">
+        <p id="revSummary" style="margin:0;font-size:13.5px;color:var(--text-secondary);"></p>
+        <div class="field">
+          <label class="field-label" for="revRating">Overall Quality Rating</label>
+          <select class="select" id="revRating">
+            <option value="5">5.0 — Exceptional Craftsmanship &amp; Punctuality</option>
+            <option value="4.5">4.5 — Very Good Work</option>
+            <option value="4">4.0 — Good, Completed as Agreed</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-label" for="revComment">Verified Client Review (Published to Worker Profile)</label>
+          <textarea class="textarea" id="revComment" required placeholder="Share feedback on workmanship, punctuality, site cleanliness, and pricing transparency..."></textarea>
+        </div>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" class="btn btn-outline btn-sm" id="cancelRevBtn">Cancel</button>
+        <button type="submit" class="btn btn-primary btn-sm">Confirm Completion &amp; Publish Review</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module">
+    import { renderHeader, renderFooter, showToast, escapeHtml } from './js/components.js';
+    import {
+      loadState,
+      getWorkerById,
+      getCustomerSession,
+      updateApplicationStatus,
+      updateAppointmentStatus,
+      toggleShortlist,
+      completeJobWithReview
+    } from './js/store.js';
+
+    renderHeader('customer-dashboard');
+    renderFooter();
+
+    const revDialog = document.getElementById('reviewDialog');
+    let pendingComplete = null;
+
+    function renderCustomerDash() {
+      const state = loadState();
+      const session = getCustomerSession();
+
+      const sessionCard = document.getElementById('sessionCard');
+      if (session?.customer) {
+        const c = session.customer;
+        document.getElementById('custAuthCta').textContent = `Signed in: ${c.name}`;
+        sessionCard.innerHTML = `
+          <span class="badge badge-verified" style="margin-bottom:6px;">✓ Active Customer Session</span>
+          <h3 style="margin:0 0 4px;font-size:16px;">${escapeHtml(c.name)}</h3>
+          <div style="font-size:12.5px;color:var(--text-secondary);margin-bottom:10px;">
+            <span class="mono">${escapeHtml(c.id)}</span> • ${escapeHtml(c.accountType)}<br>
+            ${escapeHtml(c.locality)}, ${escapeHtml(c.city)} • ${escapeHtml(c.phone)}
+          </div>
+          <a href="auth.html" class="btn btn-outline btn-sm">Switch / Manage Account</a>
+        `;
+      } else {
+        sessionCard.innerHTML = `
+          <span class="badge badge-amber" style="margin-bottom:6px;">Guest View</span>
+          <h3 style="margin:0 0 4px;font-size:16px;">Sign In to Book Workers</h3>
+          <p style="margin:0 0 10px;font-size:12.5px;color:var(--text-secondary);">Log in or register a customer account to book worker appointments directly.</p>
+          <a href="auth.html" class="btn btn-primary btn-sm">Login / Register Customer</a>
+        `;
+      }
+
+      // Appointments
+      const aptWrap = document.getElementById('appointmentsList');
+      const apts = state.appointments || [];
+      aptWrap.innerHTML = '';
+      if (!apts.length) {
+        aptWrap.innerHTML = '<p style="margin:0;color:var(--text-muted);font-size:13.5px;">No appointments booked yet. Click "Book Slot" on any worker card to schedule a site visit.</p>';
+      } else {
+        apts.forEach((apt) => {
+          const box = document.createElement('div');
+          box.style.cssText = 'border:1px solid var(--border);border-radius:10px;padding:14px;background:#fcfaf7;';
+          box.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+              <div>
+                <span class="mono" style="font-size:11px;color:var(--navy);font-weight:700;">${escapeHtml(apt.id)}</span>
+                <strong style="margin-left:6px;"><a href="worker-profile.html?id=${encodeURIComponent(apt.workerId)}">${escapeHtml(apt.workerName)}</a> (${escapeHtml(apt.workerTrade)})</strong>
+              </div>
+              <span class="badge ${apt.status === 'Confirmed' || apt.status === 'Completed' ? 'badge-verified' : apt.status === 'Cancelled' ? 'badge-neutral' : 'badge-amber'}">${escapeHtml(apt.status)}</span>
+            </div>
+            <div style="font-size:13px;color:var(--text-secondary);margin-bottom:4px;">
+              <strong>Customer:</strong> ${escapeHtml(apt.customerName)} • <strong>Slot:</strong> ${escapeHtml(apt.date)} (${escapeHtml(apt.timeSlot)})
+            </div>
+            <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:10px;">
+              ${escapeHtml(apt.serviceType)} — ${escapeHtml(apt.siteAddress)} • Est: ${escapeHtml(apt.estimatedRate)}
+            </div>
+            <div style="display:flex;gap:7px;flex-wrap:wrap;">
+              ${
+                session?.customer && apt.customerId === session.customer.id
+                  ? `
+                    ${apt.status === 'Requested' ? `<button type="button" class="btn btn-navy btn-sm apt-act" data-id="${escapeHtml(apt.id)}" data-st="Confirmed">Confirm Slot</button>` : ''}
+                    ${apt.status !== 'Completed' && apt.status !== 'Cancelled' ? `<button type="button" class="btn btn-primary btn-sm apt-act" data-id="${escapeHtml(apt.id)}" data-st="Completed">Mark Completed</button>` : ''}
+                    ${apt.status !== 'Cancelled' && apt.status !== 'Completed' ? `<button type="button" class="btn btn-outline btn-sm apt-act" data-id="${escapeHtml(apt.id)}" data-st="Cancelled">Cancel</button>` : ''}
+                  `
+                  : `<span style="font-size:12px;color:var(--text-muted);">${session?.customer ? 'Booked by another customer' : 'Sign in to manage your booking'}</span>`
+              }
+            </div>
+          `;
+          box.querySelectorAll('.apt-act').forEach((b) =>
+            b.addEventListener('click', async () => {
+              await updateAppointmentStatus(b.dataset.id, b.dataset.st);
+              showToast(`Appointment ${b.dataset.id} marked ${b.dataset.st}.`);
+              renderCustomerDash();
+            })
+          );
+          aptWrap.appendChild(box);
+        });
+      }
+
+      // Posted Jobs
+      const jobsWrap = document.getElementById('postedJobsList');
+      jobsWrap.innerHTML = '';
+      state.jobs.forEach((job) => {
+        const card = document.createElement('article');
+        card.style.cssText = 'border:1px solid var(--border);border-radius:10px;padding:16px;background:#fcfaf7;';
+        const appsHtml = (job.applications || []).length
+          ? job.applications
+              .map((app) => {
+                const w = getWorkerById(app.workerId);
+                return `<div style="margin-top:10px;padding:12px;background:#fff;border:1px solid var(--border);border-radius:8px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+                    <div style="display:flex;gap:10px;align-items:center;">
+                      <img src="${escapeHtml(w.avatar)}" alt="${escapeHtml(w.name)}" style="width:42px;height:42px;border-radius:8px;object-fit:cover;">
+                      <div>
+                        <a href="worker-profile.html?id=${encodeURIComponent(w.id)}" style="font-weight:700;">${escapeHtml(w.name)}</a>
+                        <span class="mono" style="font-size:11px;color:var(--navy);margin-left:6px;">${escapeHtml(w.id)}</span>
+                        <div style="font-size:12px;color:var(--text-muted);">Quote: ${escapeHtml(app.proposedRate)} • ★ ${w.rating}</div>
+                      </div>
+                    </div>
+                    <span class="badge ${app.status === 'Completed' || app.status === 'Hired' ? 'badge-verified' : 'badge-navy'}">${escapeHtml(app.status)}</span>
+                  </div>
+                  <p style="margin:8px 0;font-size:13px;color:var(--text-secondary);">${escapeHtml(app.note)}</p>
+                  <div style="display:flex;gap:7px;flex-wrap:wrap;">
+                    <a href="worker-profile.html?id=${encodeURIComponent(w.id)}#portfolio" class="btn btn-subtle btn-sm">View Portfolio</a>
+                    ${app.status !== 'Hired' && app.status !== 'Completed' ? `<button type="button" class="btn btn-outline btn-sm act-shortlist" data-job="${escapeHtml(job.id)}" data-app="${escapeHtml(app.id)}">Shortlist</button>` : ''}
+                    ${app.status !== 'Hired' && app.status !== 'Completed' ? `<button type="button" class="btn btn-navy btn-sm act-hire" data-job="${escapeHtml(job.id)}" data-app="${escapeHtml(app.id)}">Hire Worker</button>` : ''}
+                    ${app.status === 'Hired' || app.status === 'Shortlisted' ? `<button type="button" class="btn btn-primary btn-sm act-complete" data-job="${escapeHtml(job.id)}" data-app="${escapeHtml(app.id)}" data-worker="${escapeHtml(w.name)}">Confirm Completed &amp; Review</button>` : ''}
+                  </div>
+                </div>`;
+              })
+              .join('')
+          : '<div style="margin-top:8px;font-size:13px;color:var(--text-muted);">No applications yet.</div>';
+
+        card.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">
+            <div>
+              <span class="badge badge-accent">${escapeHtml(job.trade)}</span>
+              <span class="badge ${job.status === 'Completed' ? 'badge-verified' : 'badge-neutral'}">${escapeHtml(job.status)}</span>
+              <h3 style="margin:6px 0 2px;font-size:16px;">${escapeHtml(job.title)}</h3>
+              <div style="font-size:12.5px;color:var(--text-muted);">${escapeHtml(job.locality)}, ${escapeHtml(job.city)} • ₹${job.budgetMin.toLocaleString('en-IN')}–₹${job.budgetMax.toLocaleString('en-IN')} / ${escapeHtml(job.budgetUnit)}</div>
+            </div>
+            <span style="font-size:12px;color:var(--text-muted);">${(job.applications || []).length} applicant(s)</span>
+          </div>
+          ${appsHtml}
+        `;
+
+        card.querySelectorAll('.act-shortlist').forEach((btn) =>
+          btn.addEventListener('click', () => {
+            updateApplicationStatus(btn.dataset.job, btn.dataset.app, 'Shortlisted');
+            showToast('Applicant moved to Shortlisted.');
+            renderCustomerDash();
+          })
+        );
+        card.querySelectorAll('.act-hire').forEach((btn) =>
+          btn.addEventListener('click', () => {
+            updateApplicationStatus(btn.dataset.job, btn.dataset.app, 'Hired');
+            showToast('Worker hired!');
+            renderCustomerDash();
+          })
+        );
+        card.querySelectorAll('.act-complete').forEach((btn) =>
+          btn.addEventListener('click', () => {
+            pendingComplete = { jobId: btn.dataset.job, appId: btn.dataset.app };
+            document.getElementById('revSummary').textContent = `Confirming completed job for ${btn.dataset.worker}.`;
+            revDialog.showModal();
+          })
+        );
+        jobsWrap.appendChild(card);
+      });
+
+      // Customer Database Table
+      renderCustomerTable();
+
+      // Shortlist
+      const slBox = document.getElementById('shortlistBox');
+      const slIds = state.shortlistedIds || [];
+      slBox.innerHTML = '';
+      if (slIds.length === 0) {
+        slBox.innerHTML = '<p style="margin:0;font-size:13px;color:var(--text-muted);">No workers shortlisted yet.</p>';
+      } else {
+        slIds.forEach((id) => {
+          const w = getWorkerById(id);
+          const row = document.createElement('div');
+          row.style.cssText = 'display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--border);border-radius:8px;background:#fcfaf7;';
+          row.innerHTML = `
+            <img src="${escapeHtml(w.avatar)}" alt="${escapeHtml(w.name)}" style="width:44px;height:44px;border-radius:8px;object-fit:cover;">
+            <div style="flex:1;min-width:0;">
+              <a href="worker-profile.html?id=${encodeURIComponent(w.id)}" style="font-weight:700;font-size:13.5px;display:block;">${escapeHtml(w.name)}</a>
+              <span style="font-size:12px;color:var(--text-muted);">${escapeHtml(w.trade)} • ₹${w.dailyRate}/day</span>
+            </div>
+            <button type="button" class="btn btn-subtle btn-sm rm-sl">Remove</button>
+          `;
+          row.querySelector('.rm-sl').addEventListener('click', () => {
+            toggleShortlist(w.id);
+            renderCustomerDash();
+          });
+          slBox.appendChild(row);
+        });
+      }
+
+      // Notifications
+      const notifs = (state.notifications || []).filter((n) => n.target === 'customer').slice(0, 5);
+      document.getElementById('custNotifications').innerHTML = notifs
+        .map(
+          (n) => `<div style="padding:10px;border-left:3px solid var(--navy);background:var(--bg-inset);border-radius:4px;font-size:13px;">
+            <div>${escapeHtml(n.text)}</div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:3px;">${escapeHtml(n.time)}</div>
+          </div>`
+        )
+        .join('');
+    }
+
+    function renderCustomerTable() {
+      const state = loadState();
+      const q = (document.getElementById('custSearchInput').value || '').trim().toLowerCase();
+      const rows = (state.customers || []).filter(
+        (c) =>
+          !q ||
+          [c.id, c.name, c.city, c.locality, c.accountType].join(' ').toLowerCase().includes(q)
+      );
+      document.getElementById('customerDbTableBody').innerHTML = rows
+        .map(
+          (c) => `<tr>
+            <td class="mono" style="font-size:12px;color:var(--navy);font-weight:700;">${escapeHtml(c.id)}</td>
+            <td><strong>${escapeHtml(c.name)}</strong><div style="font-size:11.5px;color:var(--text-muted);">${escapeHtml(c.accountType)}</div></td>
+            <td>${escapeHtml(c.locality)}, ${escapeHtml(c.city)}</td>
+            <td><span class="badge badge-verified">${c.bookingsCount || 0}</span></td>
+            <td style="color:var(--text-muted);">${escapeHtml(c.joinedAt)}</td>
+          </tr>`
+        )
+        .join('');
+    }
+
+    document.getElementById('custSearchInput').addEventListener('input', renderCustomerTable);
+
+    document.getElementById('reviewForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!pendingComplete) return;
+      completeJobWithReview(pendingComplete.jobId, pendingComplete.appId, {
+        rating: document.getElementById('revRating').value,
+        comment: document.getElementById('revComment').value.trim()
+      });
+      revDialog.close();
+      e.target.reset();
+      showToast('Job confirmed complete! Verified review added to worker profile.');
+      renderCustomerDash();
+    });
+
+    document.getElementById('closeRevX').addEventListener('click', () => revDialog.close());
+    document.getElementById('cancelRevBtn').addEventListener('click', () => revDialog.close());
+
+    renderCustomerDash();
+  </script>
+</body>
+</html>

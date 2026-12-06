@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trust, Verification &amp; QR Lookup — KAAM-SETU</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/main.css">
+  <style>
+    .verify-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 24px;
+      margin-top: 24px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .verify-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="page-header">
+      <div class="container">
+        <div class="breadcrumb"><a href="index.html">Home</a> <span>/</span> <span>Trust &amp; QR Verification</span></div>
+        <h1 class="page-title">Worker Verification &amp; QR Identity Scanner</h1>
+        <p class="page-subtitle">Verify any KAAM-SETU Worker ID or scan a QR identity badge before allowing site entry or awarding a contract.</p>
+      </div>
+    </section>
+
+    <div class="container verify-grid">
+      <section class="card" style="padding:22px;">
+        <h2 style="margin:0 0 8px;font-size:19px;">Verify a Worker ID or Scan QR Badge</h2>
+        <p style="margin:0 0 16px;font-size:13.5px;color:var(--text-secondary);">
+          Enter a Worker ID below or tap any sample QR badge to simulate a site-gate scan and inspect live identity, safety PPE, and completed-job credentials.
+        </p>
+
+        <form id="verifyForm" style="display:flex;gap:8px;margin-bottom:16px;">
+          <label class="sr-only" for="workerIdInput">Enter Worker ID to verify</label>
+          <input class="input mono" id="workerIdInput" placeholder="Enter Worker ID (e.g. KS-PNQ-2026-0418)" value="KS-PNQ-2026-0418">
+          <button type="submit" class="btn btn-primary">Verify Identity</button>
+        </form>
+
+        <div style="margin-bottom:18px;">
+          <div style="font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:8px;">QUICK SCAN SIMULATION (CLICK ANY WORKER BADGE):</div>
+          <div id="sampleBadges" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+        </div>
+
+        <div id="verifyResult" aria-live="polite"></div>
+      </section>
+
+      <aside style="display:flex;flex-direction:column;gap:16px;">
+        <div class="card" style="padding:20px;">
+          <span class="badge badge-verified" style="margin-bottom:8px;">3-Layer Trust Architecture</span>
+          <h3 style="margin:0 0 10px;font-size:17px;">How KAAM-SETU Prevents Fake Profiles</h3>
+          <div style="display:flex;flex-direction:column;gap:12px;font-size:13.5px;color:var(--text-secondary);">
+            <div>
+              <strong style="color:var(--text-primary);display:block;">1. Identity &amp; Registry Lock</strong>
+              Phone OTP + Aadhaar/e-Shram UAN masking ensures one real craftsperson per unique Worker ID.
+            </div>
+            <div>
+              <strong style="color:var(--text-primary);display:block;">2. Portfolio Evidence Verification</strong>
+              Before/after project submissions record completion dates, locality, materials used, and client sign-off.
+            </div>
+            <div>
+              <strong style="color:var(--text-primary);display:block;">3. Completed-Job Confirmation Ledger</strong>
+              Reviews can only be submitted after a posted job or direct enquiry is marked completed by the client.
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="padding:20px;background:#fcfaf7;">
+          <h3 style="margin:0 0 8px;font-size:16px;">Housing Society &amp; Site Gate Use</h3>
+          <p style="margin:0 0 12px;font-size:13px;color:var(--text-secondary);">
+            Security desks at apartment societies and construction sites can scan a worker’s printed KAAM-SETU QR card to immediately confirm identity and trade credentials.
+          </p>
+          <a href="id-card.html" class="btn btn-navy btn-sm">Open Printable QR ID Cards →</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script type="module">
+    import { renderHeader, renderFooter, availabilityBadge, escapeHtml } from './js/components.js';
+    import { loadState } from './js/store.js';
+    import { renderQrSvg } from './js/qr.js';
+
+    renderHeader('verify');
+    renderFooter();
+
+    const state = loadState();
+    const input = document.getElementById('workerIdInput');
+    const resultBox = document.getElementById('verifyResult');
+
+    function renderResult(queryId) {
+      const worker = loadState().workers.find((w) => w.id.toLowerCase() === queryId.trim().toLowerCase());
+      if (!worker) {
+        resultBox.innerHTML = `
+          <div style="padding:16px;border-radius:var(--radius-sm);background:var(--danger-soft);border:1px solid #fecaca;color:var(--danger);">
+            <strong>No active worker found for ID "${escapeHtml(queryId)}"</strong>
+            <div style="font-size:13px;margin-top:4px;">Check the Worker ID format (e.g., KS-PNQ-2026-0418) or select one of the verified badges above.</div>
+          </div>
+        `;
+        return;
+      }
+
+      const v = worker.verification || {};
+      const qr = renderQrSvg(`https://kaam-setu.in/worker-profile.html?id=${worker.id}`, { size: 108 });
+      resultBox.innerHTML = `
+        <div style="border:2px solid var(--verified);border-radius:var(--radius-md);padding:18px;background:#ffffff;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
+            <span class="badge badge-verified" style="font-size:13px;">✓ AUTHENTIC KAAM-SETU IDENTITY</span>
+            <span class="mono" style="font-weight:700;color:var(--navy);">${escapeHtml(worker.id)}</span>
+          </div>
+          <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;">
+            <img src="${escapeHtml(worker.avatar)}" alt="${escapeHtml(worker.name)}" style="width:82px;height:82px;border-radius:10px;object-fit:cover;border:1px solid var(--border);">
+            <div style="flex:1;min-width:200px;">
+              <h3 style="margin:0 0 3px;font-size:19px;">${escapeHtml(worker.name)}</h3>
+              <div style="color:var(--accent);font-weight:700;font-size:14px;">${escapeHtml(worker.trade)}</div>
+              <div style="font-size:13px;color:var(--text-secondary);margin:3px 0 8px;">${escapeHtml(worker.locality)}, ${escapeHtml(worker.city)} • ★ ${worker.rating} (${worker.completedJobsCount} verified jobs)</div>
+              ${availabilityBadge(worker.availability)}
+            </div>
+            <div style="border:1px solid var(--border);padding:4px;border-radius:6px;">${qr}</div>
+          </div>
+          <div class="grid-2" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;">
+            <div><strong>KYC Status:</strong> ${v.kyc ? 'Verified (' + escapeHtml(v.verifiedSince) + ')' : 'Pending'}</div>
+            <div><strong>Registry / License:</strong> ${escapeHtml(v.eShramMasked || 'N/A')}</div>
+            <div><strong>Skill Assessment:</strong> ${v.skillTested ? 'Passed Practical Check' : 'Portfolio Reviewed'}</div>
+            <div><strong>Site Safety PPE:</strong> ${v.safetyPpe ? 'Compliant' : 'Standard'}</div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;">
+            <a href="worker-profile.html?id=${encodeURIComponent(worker.id)}" class="btn btn-primary btn-sm">Inspect Full Portfolio</a>
+            <a href="id-card.html?id=${encodeURIComponent(worker.id)}" class="btn btn-outline btn-sm">Open Printable ID Card</a>
+          </div>
+        </div>
+      `;
+    }
+
+    const badges = document.getElementById('sampleBadges');
+    state.workers.slice(0, 8).forEach((w) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn btn-subtle btn-sm mono';
+      btn.textContent = `${w.id} (${w.name.split(' ')[0]})`;
+      btn.addEventListener('click', () => {
+        input.value = w.id;
+        renderResult(w.id);
+      });
+      badges.appendChild(btn);
+    });
+
+    document.getElementById('verifyForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      renderResult(input.value);
+    });
+
+    const urlId = new URLSearchParams(window.location.search).get('id');
+    if (urlId) input.value = urlId;
+    renderResult(input.value);
+  </script>
+</body>
+</html>

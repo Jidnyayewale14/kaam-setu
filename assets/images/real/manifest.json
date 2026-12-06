@@ -1,0 +1,91 @@
+{
+  "p_mason": [
+    "assets/images/real/p_mason_1.jpg",
+    "assets/images/real/p_mason_2.jpg",
+    "assets/images/real/p_mason_3.jpg",
+    "assets/images/real/p_mason_4.jpg"
+  ],
+  "p_carpenter": [
+    "assets/images/real/p_carpenter_1.jpg",
+    "assets/images/real/p_carpenter_2.jpg",
+    "assets/images/real/p_carpenter_3.jpg",
+    "assets/images/real/p_carpenter_4.jpg"
+  ],
+  "p_electrician": [
+    "assets/images/real/p_electrician_1.jpg",
+    "assets/images/real/p_electrician_2.jpg",
+    "assets/images/real/p_electrician_3.jpg",
+    "assets/images/real/p_electrician_4.jpg"
+  ],
+  "p_plumber": [
+    "assets/images/real/p_plumber_1.jpg",
+    "assets/images/real/p_plumber_2.jpg",
+    "assets/images/real/p_plumber_3.jpg",
+    "assets/images/real/p_plumber_4.jpg"
+  ],
+  "p_painter": [
+    "assets/images/real/p_painter_1.jpg",
+    "assets/images/real/p_painter_2.jpg",
+    "assets/images/real/p_painter_3.jpg",
+    "assets/images/real/p_painter_4.jpg"
+  ],
+  "p_welder": [
+    "assets/images/real/p_welder_1.jpg",
+    "assets/images/real/p_welder_2.jpg",
+    "assets/images/real/p_welder_3.jpg",
+    "assets/images/real/p_welder_4.jpg"
+  ],
+  "p_worker_india": [
+    "assets/images/real/p_worker_india_1.jpg",
+    "assets/images/real/p_worker_india_2.jpg",
+    "assets/images/real/p_worker_india_3.jpg",
+    "assets/images/real/p_worker_india_4.jpg"
+  ],
+  "w_masonry": [
+    "assets/images/real/w_masonry_1.jpg",
+    "assets/images/real/w_masonry_2.jpg",
+    "assets/images/real/w_masonry_3.jpg",
+    "assets/images/real/w_masonry_4.jpg"
+  ],
+  "w_carpentry": [
+    "assets/images/real/w_carpentry_1.jpg",
+    "assets/images/real/w_carpentry_2.jpg",
+    "assets/images/real/w_carpentry_3.jpg",
+    "assets/images/real/w_carpentry_4.jpg"
+  ],
+  "w_electrical": [
+    "assets/images/real/w_electrical_1.jpg",
+    "assets/images/real/w_electrical_2.jpg",
+    "assets/images/real/w_electrical_3.jpg",
+    "assets/images/real/w_electrical_4.jpg"
+  ],
+  "w_plumbing": [
+    "assets/images/real/w_plumbing_1.jpg",
+    "assets/images/real/w_plumbing_2.jpg",
+    "assets/images/real/w_plumbing_3.jpg",
+    "assets/images/real/w_plumbing_4.jpg"
+  ],
+  "w_painting": [
+    "assets/images/real/w_painting_1.jpg",
+    "assets/images/real/w_painting_2.jpg",
+    "assets/images/real/w_painting_3.jpg",
+    "assets/images/real/w_painting_4.jpg"
+  ],
+  "w_welding": [
+    "assets/images/real/w_welding_1.jpg",
+    "assets/images/real/w_welding_2.jpg",
+    "assets/images/real/w_welding_3.jpg",
+    "assets/images/real/w_welding_4.jpg"
+  ],
+  "w_ceiling": [
+    "assets/images/real/w_ceiling_1.jpg",
+    "assets/images/real/w_ceiling_2.jpg",
+    "assets/images/real/w_ceiling_3.jpg",
+    "assets/images/real/w_ceiling_4.jpg"
+  ],
+  "w_before": [
+    "assets/images/real/w_before_1.jpg",
+    "assets/images/real/w_before_2.jpg",
+    "assets/images/real/w_before_3.jpg"
+  ]
+}

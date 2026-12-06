@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Bookings — KAAM-SETU</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/main.css">
+  <style>
+    .booking-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 20px 0 16px;
+    }
+    .b-tab {
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .b-tab.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="page-header">
+      <div class="container" style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;">
+        <div>
+          <div class="breadcrumb"><a href="index.html">Home</a> <span>/</span> <span>My Bookings</span></div>
+          <h1 class="page-title">My Booked Worker Appointments</h1>
+          <p class="page-subtitle" id="myBookingsUserBanner">View and manage every skilled worker slot you have booked.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a href="notifications.html" class="btn btn-outline btn-sm">🔔 Notifications</a>
+          <a href="discover.html" class="btn btn-primary btn-sm">+ Book Another Worker</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="container" style="margin-top:20px;">
+      <div id="guestNotice" class="card" style="display:none;padding:22px;margin-bottom:18px;background:var(--amber-soft);border-color:var(--amber-border);">
+        <strong style="display:block;margin-bottom:4px;font-size:16px;">Sign in or register to track your personal bookings</strong>
+        <p style="margin:0 0 12px;font-size:13.5px;color:var(--text-secondary);">
+          Log in with your Customer account (or register a new account in 10 seconds) so every worker slot you book appears right here under your name.
+        </p>
+        <a href="auth.html?next=my-bookings.html" class="btn btn-primary btn-sm">Login / Register Customer →</a>
+      </div>
+
+      <div class="booking-tabs" role="tablist" aria-label="Booking filters">
+        <button type="button" class="b-tab active" role="tab" aria-selected="true" data-filter="mine">My Bookings (<span id="mineCount">0</span>)</button>
+        <button type="button" class="b-tab" role="tab" aria-selected="false" data-filter="active">Upcoming / Requested</button>
+        <button type="button" class="b-tab" role="tab" aria-selected="false" data-filter="completed">Completed / Cancelled</button>
+        <button type="button" class="b-tab" role="tab" aria-selected="false" data-filter="all">All Platform Bookings (<span id="allCount">0</span>)</button>
+      </div>
+
+      <div id="myBookingsGrid" class="grid-2"></div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { renderHeader, renderFooter, showToast, escapeHtml } from './js/components.js';
+    import { loadState, getCustomerSession, getWorkerById, updateAppointmentStatus } from './js/store.js';
+
+    renderHeader('my-bookings');
+    renderFooter();
+
+    let currentFilter = 'mine';
+
+    function renderBookings() {
+      const state = loadState();
+      const session = getCustomerSession();
+      const allApts = state.appointments || [];
+
+      if (session?.customer) {
+        const c = session.customer;
+        document.getElementById('guestNotice').style.display = 'none';
+        document.getElementById('myBookingsUserBanner').innerHTML = `Showing bookings for <strong>${escapeHtml(c.name)}</strong> (<span class="mono">${escapeHtml(c.id)}</span>) • ${escapeHtml(c.locality)}, ${escapeHtml(c.city)}`;
+      } else {
+        document.getElementById('guestNotice').style.display = 'block';
+        if (currentFilter === 'mine') currentFilter = 'all';
+      }
+
+      const mine = session?.customer
+        ? allApts.filter((a) => a.customerId === session.customer.id)
+        : [];
+      document.getElementById('mineCount').textContent = mine.length;
+      document.getElementById('allCount').textContent = allApts.length;
+
+      let list = currentFilter === 'all' ? allApts : mine;
+      if (currentFilter === 'active') {
+        list = (session?.customer ? mine : allApts).filter((a) => a.status === 'Requested' || a.status === 'Confirmed');
+      } else if (currentFilter === 'completed') {
+        list = (session?.customer ? mine : allApts).filter((a) => a.status === 'Completed' || a.status === 'Cancelled');
+      }
+
+      const grid = document.getElementById('myBookingsGrid');
+      grid.innerHTML = '';
+
+      if (list.length === 0) {
+        grid.innerHTML = `
+          <div class="card" style="padding:30px;grid-column:1/-1;text-align:center;">
+            <h3 style="margin:0 0 8px;">No bookings in this view yet</h3>
+            <p style="margin:0 0 14px;color:var(--text-secondary);">Find a verified mason, carpenter, electrician, or plumber and click <strong>Book Slot</strong> to schedule an appointment.</p>
+            <a href="discover.html" class="btn btn-primary btn-sm">Discover &amp; Book Workers</a>
+          </div>
+        `;
+        return;
+      }
+
+      list.forEach((apt) => {
+        const w = getWorkerById(apt.workerId);
+        const card = document.createElement('article');
+        card.className = 'card card-hover';
+        card.style.padding = '18px';
+        card.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+            <span class="mono" style="font-size:12px;font-weight:700;color:var(--navy);">${escapeHtml(apt.id)}</span>
+            <span class="badge ${apt.status === 'Confirmed' || apt.status === 'Completed' ? 'badge-verified' : apt.status === 'Cancelled' ? 'badge-neutral' : 'badge-amber'}">${escapeHtml(apt.status)}</span>
+          </div>
+
+          <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px;">
+            <img src="${escapeHtml(w.avatar)}" alt="${escapeHtml(apt.workerName)}" style="width:58px;height:58px;border-radius:10px;object-fit:cover;border:1px solid var(--border);">
+            <div>
+              <a href="worker-profile.html?id=${encodeURIComponent(apt.workerId)}" style="font-weight:800;font-size:16px;display:block;">${escapeHtml(apt.workerName)}</a>
+              <div style="color:var(--accent);font-weight:600;font-size:13px;">${escapeHtml(apt.workerTrade)} • <span class="mono">${escapeHtml(apt.workerId)}</span></div>
+              <div style="font-size:12px;color:var(--text-muted);">Booked by: <strong>${escapeHtml(apt.customerName)}</strong></div>
+            </div>
+          </div>
+
+          <div style="padding:10px 12px;background:var(--bg-inset);border:1px solid var(--border);border-radius:8px;font-size:13px;margin-bottom:12px;">
+            <div><strong>Date &amp; Slot:</strong> ${escapeHtml(apt.date)} • ${escapeHtml(apt.timeSlot)}</div>
+            <div><strong>Service:</strong> ${escapeHtml(apt.serviceType)}</div>
+            <div><strong>Site Address:</strong> ${escapeHtml(apt.siteAddress)}</div>
+            <div><strong>Indicative Rate:</strong> ${escapeHtml(apt.estimatedRate)}</div>
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a href="worker-profile.html?id=${encodeURIComponent(apt.workerId)}" class="btn btn-outline btn-sm">View Profile</a>
+            ${
+              session?.customer && apt.customerId === session.customer.id
+                ? `
+                  ${apt.status === 'Requested' ? `<button type="button" class="btn btn-navy btn-sm act-btn" data-id="${escapeHtml(apt.id)}" data-st="Confirmed">Confirm</button>` : ''}
+                  ${apt.status !== 'Completed' && apt.status !== 'Cancelled' ? `<button type="button" class="btn btn-primary btn-sm act-btn" data-id="${escapeHtml(apt.id)}" data-st="Completed">Mark Completed</button>` : ''}
+                  ${apt.status !== 'Cancelled' && apt.status !== 'Completed' ? `<button type="button" class="btn btn-subtle btn-sm act-btn" data-id="${escapeHtml(apt.id)}" data-st="Cancelled">Cancel</button>` : ''}
+                `
+                : ''
+            }
+          </div>
+        `;
+        card.querySelectorAll('.act-btn').forEach((b) =>
+          b.addEventListener('click', async () => {
+            await updateAppointmentStatus(b.dataset.id, b.dataset.st);
+            showToast(`Booking ${b.dataset.id} updated to ${b.dataset.st}.`);
+            renderBookings();
+          })
+        );
+        grid.appendChild(card);
+      });
+    }
+
+    document.querySelectorAll('.b-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.b-tab').forEach((b) => {
+          b.classList.remove('active');
+          b.setAttribute('aria-selected', 'false');
+        });
+        btn.classList.add('active');
+        btn.setAttribute('aria-selected', 'true');
+        currentFilter = btn.dataset.filter;
+        renderBookings();
+      });
+    });
+
+    renderBookings();
+  </script>
+</body>
+</html>

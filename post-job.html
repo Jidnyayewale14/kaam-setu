@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Post a Work Requirement — KAAM-SETU</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/main.css">
+  <style>
+    .post-layout {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 24px;
+      margin-top: 24px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .post-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="page-header">
+      <div class="container">
+        <div class="breadcrumb"><a href="index.html">Home</a> <span>/</span> <a href="jobs.html">Job Board</a> <span>/</span> <span>Post Work Requirement</span></div>
+        <h1 class="page-title">Post a Work Requirement</h1>
+        <p class="page-subtitle">Publish clear scope, location, budget, and timeline so verified local craftspeople can apply with real project proof.</p>
+      </div>
+    </section>
+
+    <div class="container post-layout">
+      <form class="card" id="postJobForm" style="padding:24px;display:flex;flex-direction:column;gap:16px;">
+        <h2 style="margin:0;font-size:18px;">Requirement Specifications</h2>
+
+        <div class="field">
+          <label class="field-label" for="jobTitle">Work Title</label>
+          <input class="input" id="jobTitle" required placeholder="e.g. Balcony MS Safety Grill Fabrication &amp; Terrace Waterproofing">
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label class="field-label" for="jobTrade">Required Trade</label>
+            <select class="select" id="jobTrade"></select>
+          </div>
+          <div class="field">
+            <label class="field-label" for="jobWorkType">Engagement Type</label>
+            <select class="select" id="jobWorkType">
+              <option value="Turnkey Contract">Turnkey Contract</option>
+              <option value="Daily Wage">Daily Wage</option>
+              <option value="Per Sq.Ft Rate">Per Sq.Ft Rate</option>
+              <option value="Maintenance">Maintenance / Repair</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label class="field-label" for="jobCity">City</label>
+            <select class="select" id="jobCity">
+              <option>Pune</option>
+              <option>Mumbai</option>
+              <option>Nagpur</option>
+              <option>Jaipur</option>
+              <option>Surat</option>
+              <option>Nashik</option>
+              <option>Bengaluru</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label" for="jobLocality">Locality / Area</label>
+            <input class="input" id="jobLocality" required placeholder="e.g. Kothrud, Baner, Vaishali Nagar">
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="field">
+            <label class="field-label" for="jobBudgetMin">Min Budget (₹)</label>
+            <input class="input" type="number" id="jobBudgetMin" required value="12000" min="300">
+          </div>
+          <div class="field">
+            <label class="field-label" for="jobBudgetMax">Max Budget (₹)</label>
+            <input class="input" type="number" id="jobBudgetMax" required value="18000" min="500">
+          </div>
+          <div class="field">
+            <label class="field-label" for="jobBudgetUnit">Budget Basis</label>
+            <select class="select" id="jobBudgetUnit">
+              <option value="project">Total Project</option>
+              <option value="day">Per Day</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="field">
+            <label class="field-label" for="jobDuration">Estimated Duration</label>
+            <input class="input" id="jobDuration" required placeholder="e.g. 5–7 days" value="5 days">
+          </div>
+          <div class="field">
+            <label class="field-label" for="jobUrgency">Start Timeline</label>
+            <select class="select" id="jobUrgency">
+              <option value="Immediate">Immediate</option>
+              <option value="This Week">This Week</option>
+              <option value="Planned">Planned</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label" for="jobMaterial">Material Supply</label>
+            <select class="select" id="jobMaterial">
+              <option>Materials Provided by Client</option>
+              <option>With Material</option>
+              <option>With or Without Material</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="jobSkills">Specific Skills Needed (comma-separated)</label>
+          <input class="input" id="jobSkills" placeholder="e.g. Waterproof Plaster, Exposed Brick, Compound Wall">
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="jobPostedBy">Your Name / Organisation</label>
+          <input class="input" id="jobPostedBy" required placeholder="e.g. Vivek Joshi (Homeowner)">
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="jobDesc">Detailed Scope &amp; Site Conditions</label>
+          <textarea class="textarea" id="jobDesc" required placeholder="Describe measurements, floor level, lift access, working hours, or inspection expectations..."></textarea>
+        </div>
+
+        <div style="display:flex;gap:10px;justify-content:flex-end;">
+          <a href="jobs.html" class="btn btn-outline">Cancel</a>
+          <button type="submit" class="btn btn-primary">Publish Work Requirement</button>
+        </div>
+      </form>
+
+      <!-- Live Smart Matched Workers Preview -->
+      <aside class="card" style="padding:20px;position:sticky;top:86px;">
+        <span class="badge badge-verified" style="margin-bottom:8px;">Smart Worker Recommendations</span>
+        <h3 style="margin:0 0 6px;font-size:17px;">Top Matching Workers Nearby</h3>
+        <p style="margin:0 0 14px;font-size:12.5px;color:var(--text-secondary);">
+          Updated automatically based on your selected trade and city.
+        </p>
+        <div id="recommendedWorkers" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </aside>
+    </div>
+  </main>
+
+  <script type="module">
+    import { renderHeader, renderFooter, showToast, escapeHtml } from './js/components.js';
+    import { TRADE_CATEGORIES } from './js/data.js';
+    import { loadState, addJob, computeSkillMatch, getCustomerSession } from './js/store.js';
+
+    renderHeader('jobs');
+    renderFooter();
+
+    const sess = getCustomerSession();
+    if (sess?.customer?.name) {
+      document.getElementById('jobPostedBy').value = `${sess.customer.name} (${sess.customer.accountType})`;
+      if (!document.getElementById('jobLocality').value) document.getElementById('jobLocality').value = sess.customer.locality || '';
+      if (sess.customer.city) document.getElementById('jobCity').value = sess.customer.city;
+    }
+
+    const tradeSelect = document.getElementById('jobTrade');
+    const citySelect = document.getElementById('jobCity');
+    TRADE_CATEGORIES.forEach((tr) => {
+      const opt = document.createElement('option');
+      opt.value = tr.id;
+      opt.textContent = tr.label;
+      tradeSelect.appendChild(opt);
+    });
+
+    function updateRecommendations() {
+      const workers = loadState().workers;
+      const draftJob = {
+        trade: tradeSelect.value,
+        city: citySelect.value,
+        requiredSkills: document.getElementById('jobSkills').value.split(',').map((s) => s.trim()).filter(Boolean)
+      };
+      const ranked = workers
+        .map((w) => ({ w, m: computeSkillMatch(w, draftJob) }))
+        .sort((a, b) => b.m.score - a.m.score)
+        .slice(0, 4);
+
+      document.getElementById('recommendedWorkers').innerHTML = ranked
+        .map(
+          ({ w, m }) => `<a href="worker-profile.html?id=${encodeURIComponent(w.id)}" style="display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--border);border-radius:8px;background:#fcfaf7;">
+            <img src="${escapeHtml(w.avatar)}" alt="${escapeHtml(w.name)}" style="width:44px;height:44px;border-radius:8px;object-fit:cover;">
+            <div style="flex:1;min-width:0;">
+              <strong style="display:block;font-size:13.5px;">${escapeHtml(w.name)}</strong>
+              <span style="font-size:12px;color:var(--text-muted);">${escapeHtml(w.trade)} • ${escapeHtml(w.city)}</span>
+            </div>
+            <span class="badge badge-verified">${m.score}%</span>
+          </a>`
+        )
+        .join('');
+    }
+
+    [tradeSelect, citySelect, document.getElementById('jobSkills')].forEach((el) => {
+      el.addEventListener('change', updateRecommendations);
+      el.addEventListener('input', updateRecommendations);
+    });
+
+    document.getElementById('postJobForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const bMin = Number(document.getElementById('jobBudgetMin').value) || 0;
+      const bMax = Number(document.getElementById('jobBudgetMax').value) || 0;
+      if (bMax < bMin) {
+        showToast('Max Budget must be greater than or equal to Min Budget.');
+        document.getElementById('jobBudgetMax').focus();
+        return;
+      }
+      const job = addJob({
+        title: document.getElementById('jobTitle').value.trim(),
+        trade: tradeSelect.value,
+        workType: document.getElementById('jobWorkType').value,
+        city: citySelect.value,
+        locality: document.getElementById('jobLocality').value.trim(),
+        budgetMin: document.getElementById('jobBudgetMin').value,
+        budgetMax: document.getElementById('jobBudgetMax').value,
+        budgetUnit: document.getElementById('jobBudgetUnit').value,
+        duration: document.getElementById('jobDuration').value.trim(),
+        urgency: document.getElementById('jobUrgency').value,
+        materialSupply: document.getElementById('jobMaterial').value,
+        requiredSkills: document.getElementById('jobSkills').value.split(',').map((s) => s.trim()).filter(Boolean),
+        postedBy: document.getElementById('jobPostedBy').value.trim(),
+        description: document.getElementById('jobDesc').value.trim()
+      });
+      showToast(`Job ${job.id} published! Redirecting to Customer Dashboard...`);
+      setTimeout(() => {
+        window.location.href = 'customer-dashboard.html';
+      }, 900);
+    });
+
+    updateRecommendations();
+  </script>
+</body>
+</html>

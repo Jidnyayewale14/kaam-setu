@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Workforce Studio &amp; Fair Employment Tools — KAAM-SETU</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/main.css">
+  <style>
+    .tool-card {
+      padding: 22px;
+      margin-bottom: 22px;
+    }
+    .quiz-q {
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fcfaf7;
+      margin-bottom: 10px;
+    }
+    .agreement-paper {
+      background: #fff;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 18px;
+      font-size: 13.5px;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="page-header">
+      <div class="container">
+        <div class="breadcrumb"><a href="index.html">Home</a> <span>/</span> <span>AI Workforce Studio</span></div>
+        <h1 class="page-title">AI Workforce Studio &amp; Fair Employment Toolkit</h1>
+        <p class="page-subtitle">Practical AI tools built for real field utility: smart worker recommendations, trade skill assessments, regional voice profiling, fair wage benchmarks, and transparent written agreements.</p>
+      </div>
+    </section>
+
+    <div class="container" style="margin-top:24px;">
+      <!-- 1. AI Recommendations & Smart Cost Estimator -->
+      <section class="card tool-card reveal-up">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+          <div>
+            <span class="badge badge-navy">01 • AI Recommendations &amp; Skill Matching</span>
+            <h2 style="margin:6px 0 0;font-size:19px;">Describe Your Work Requirement — Get Ranked Local Workers &amp; Fair Estimate</h2>
+          </div>
+          <button type="button" class="btn btn-subtle btn-sm" id="speakSummaryBtn">🔊 Read Guide Aloud (Accessibility)</button>
+        </div>
+        <div class="grid-3" style="margin-bottom:12px;">
+          <div class="field" style="grid-column:span 2;">
+            <label class="field-label" for="aiScopeInput">What work do you need done?</label>
+            <input class="input" id="aiScopeInput" value="Need exposed brick wall waterproofing and damp plaster repair for a 400 sq.ft terrace">
+          </div>
+          <div class="field">
+            <label class="field-label" for="aiCitySelect">City</label>
+            <select class="select" id="aiCitySelect">
+              <option>Pune</option><option>Mumbai</option><option>Nagpur</option>
+              <option>Jaipur</option><option>Surat</option><option>Bengaluru</option>
+            </select>
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="runAiMatchBtn">Run AI Recommendation &amp; Estimate</button>
+        <div id="aiMatchResults" aria-live="polite" style="margin-top:16px;"></div>
+      </section>
+
+      <!-- 2. Skill Assessment & Experience Recognition -->
+      <section class="card tool-card reveal-up" id="assessment">
+        <span class="badge badge-verified">02 • Skill Assessment &amp; Experience Recognition</span>
+        <h2 style="margin:6px 0 6px;font-size:19px;">Practical Trade Skill Verification Quiz</h2>
+        <p style="margin:0 0 14px;font-size:13.5px;color:var(--text-secondary);">
+          Workers without formal ITI certificates can prove practical field knowledge here and earn a verified <strong>Skill-Tested Badge</strong> directly on their KAAM-SETU profile.
+        </p>
+
+        <div class="grid-2" style="margin-bottom:14px;">
+          <div class="field">
+            <label class="field-label" for="assessWorkerSelect">Select Worker Profile</label>
+            <select class="select" id="assessWorkerSelect"></select>
+          </div>
+          <div class="field">
+            <label class="field-label" for="assessTradeSelect">Trade Assessment Module</label>
+            <select class="select" id="assessTradeSelect">
+              <option value="Mason & Civil">Masonry &amp; Waterproofing Practical</option>
+              <option value="Electrician">Electrical Safety &amp; Wiring Practical</option>
+              <option value="Plumber & Tiling">Plumbing Pressure-Test &amp; Tiling</option>
+              <option value="Carpenter">Carpentry &amp; Joinery Standards</option>
+            </select>
+          </div>
+        </div>
+        <div id="quizContainer"></div>
+        <button type="button" class="btn btn-navy btn-sm" id="submitQuizBtn">Evaluate &amp; Award Skill Badge</button>
+        <div id="quizResultBox" aria-live="polite" style="margin-top:12px;"></div>
+      </section>
+
+      <!-- 3. Fair Wage Benchmark & Safety/Transparency Agreement -->
+      <section class="card tool-card reveal-up" id="fair-wage">
+        <span class="badge badge-amber">03 • Transparency, Worker Safety &amp; Fair Employment</span>
+        <h2 style="margin:6px 0 6px;font-size:19px;">Fair Wage Benchmark &amp; Digital Work Agreement Generator</h2>
+        <p style="margin:0 0 14px;font-size:13.5px;color:var(--text-secondary);">
+          Prevents wage undercutting and scope disputes by generating a transparent rate check, PPE safety checklist, and printable bilingual work agreement.
+        </p>
+
+        <div class="grid-4" style="margin-bottom:14px;">
+          <div class="field">
+            <label class="field-label" for="fwCity">City</label>
+            <select class="select" id="fwCity">
+              <option>Pune</option><option>Mumbai</option><option>Nagpur</option>
+              <option>Jaipur</option><option>Surat</option><option>Bengaluru</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label" for="fwTrade">Trade</label>
+            <select class="select" id="fwTrade"></select>
+          </div>
+          <div class="field">
+            <label class="field-label" for="fwDays">Estimated Days</label>
+            <input class="input" type="number" id="fwDays" value="5" min="1" max="90">
+          </div>
+          <div class="field">
+            <label class="field-label" for="fwCustomer">Client Name</label>
+            <input class="input" id="fwCustomer" value="Ananya Chitale">
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+          <button type="button" class="btn btn-primary btn-sm" id="genAgreementBtn">Generate Transparent Agreement</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="window.print()">Print Agreement</button>
+        </div>
+        <div id="agreementOutput"></div>
+      </section>
+
+      <!-- 4. Quick Launchers to Voice Onboarding & AI Portfolio -->
+      <section class="grid-2 reveal-up">
+        <div class="card" style="padding:20px;">
+          <span class="badge badge-navy">04 • Voice-Based Regional Onboarding</span>
+          <h3 style="margin:8px 0 6px;">Voice Profile Builder (EN / हिन्दी / मराठी)</h3>
+          <p style="margin:0 0 12px;font-size:13.5px;color:var(--text-secondary);">
+            Workers can speak naturally in Hindi, Marathi, or English to auto-fill their Worker ID and portfolio card.
+          </p>
+          <a href="create-profile.html#voice" class="btn btn-primary btn-sm">Launch Voice Onboarding →</a>
+        </div>
+        <div class="card" style="padding:20px;">
+          <span class="badge badge-verified">05 • AI Portfolio Categorisation</span>
+          <h3 style="margin:8px 0 6px;">Auto-Tag Work Photos &amp; Materials</h3>
+          <p style="margin:0 0 12px;font-size:13.5px;color:var(--text-secondary);">
+            Turn rough site descriptions into structured case studies with material specs and verified client tags.
+          </p>
+          <a href="worker-dashboard.html" class="btn btn-navy btn-sm">Open Portfolio Builder →</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module">
+    import { renderHeader, renderFooter, showToast, escapeHtml } from './js/components.js';
+    import { TRADE_CATEGORIES } from './js/data.js';
+    import { loadState, categorizePortfolioText, computeSkillMatch, awardSkillAssessment, getCustomerSession } from './js/store.js';
+
+    renderHeader('ai-tools');
+    renderFooter();
+
+    const sess = getCustomerSession();
+    if (sess?.customer?.name) {
+      document.getElementById('fwCustomer').value = sess.customer.name;
+      document.getElementById('fwCity').value = sess.customer.city || 'Pune';
+      document.getElementById('aiCitySelect').value = sess.customer.city || 'Pune';
+    }
+
+    // Populate trade dropdowns
+    const fwTrade = document.getElementById('fwTrade');
+    TRADE_CATEGORIES.forEach((tr) => {
+      const opt = document.createElement('option');
+      opt.value = tr.id;
+      opt.textContent = tr.label;
+      fwTrade.appendChild(opt);
+    });
+
+    const state = loadState();
+    const assessWorkerSelect = document.getElementById('assessWorkerSelect');
+    assessWorkerSelect.innerHTML = state.workers
+      .slice(0, 25)
+      .map((w) => `<option value="${escapeHtml(w.id)}">${escapeHtml(w.name)} — ${escapeHtml(w.id)} (${escapeHtml(w.city)})</option>`)
+      .join('');
+
+    // Tool 1: AI Match + Estimator
+    function runAiMatcher() {
+      const text = document.getElementById('aiScopeInput').value.trim();
+      const city = document.getElementById('aiCitySelect').value;
+      const cat = categorizePortfolioText(text);
+      const fakeJob = {
+        trade: cat.category,
+        city,
+        requiredSkills: cat.tags
+      };
+      const workers = loadState().workers;
+      const ranked = workers
+        .map((w) => ({ w, m: computeSkillMatch(w, fakeJob) }))
+        .sort((a, b) => b.m.score - a.m.score)
+        .slice(0, 4);
+
+      const avgRate = Math.round(ranked.reduce((s, r) => s + r.w.dailyRate, 0) / Math.max(1, ranked.length));
+      document.getElementById('aiMatchResults').innerHTML = `
+        <div style="padding:14px;background:var(--bg-inset);border:1px solid var(--border);border-radius:10px;margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
+            <strong>Detected Trade Category: <span style="color:var(--accent);">${escapeHtml(cat.category)}</span></strong>
+            <span class="badge badge-verified">Fair Market Daily Rate in ${escapeHtml(city)}: ₹${avgRate - 100} – ₹${avgRate + 150}/day</span>
+          </div>
+          <div style="font-size:13px;color:var(--text-secondary);"><strong>Recommended Material Checklist:</strong> ${escapeHtml(cat.materials)}</div>
+        </div>
+        <div class="grid-2">
+          ${ranked
+            .map(
+              ({ w, m }) => `<div style="padding:12px;border:1px solid var(--border);border-radius:10px;background:#fff;display:flex;gap:12px;align-items:center;">
+                <img src="${escapeHtml(w.avatar)}" alt="${escapeHtml(w.name)}" style="width:54px;height:54px;border-radius:8px;object-fit:cover;">
+                <div style="flex:1;min-width:0;">
+                  <div style="display:flex;justify-content:space-between;gap:6px;">
+                    <a href="worker-profile.html?id=${encodeURIComponent(w.id)}" style="font-weight:700;">${escapeHtml(w.name)}</a>
+                    <span class="badge badge-verified">${m.score}% Match</span>
+                  </div>
+                  <div style="font-size:12px;color:var(--text-muted);">${escapeHtml(w.locality)}, ${escapeHtml(w.city)} • ₹${w.dailyRate}/day • ★ ${w.rating}</div>
+                  <div style="font-size:11.5px;color:var(--verified);margin-top:3px;">${escapeHtml(m.reasons.join(' • '))}</div>
+                </div>
+              </div>`
+            )
+            .join('')}
+        </div>
+      `;
+    }
+    document.getElementById('runAiMatchBtn').addEventListener('click', runAiMatcher);
+    runAiMatcher();
+
+    // Read Aloud Accessibility
+    document.getElementById('speakSummaryBtn').addEventListener('click', () => {
+      if (!('speechSynthesis' in window)) {
+        showToast('Audio readout not supported in this browser.');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const msg = new SpeechSynthesisUtterance(
+        'Welcome to KAAM-SETU AI Workforce Studio. Describe your construction or repair need to find verified local workers with transparent daily rates.'
+      );
+      msg.lang = 'en-IN';
+      window.speechSynthesis.speak(msg);
+      showToast('Playing audio guidance...');
+    });
+
+    // Tool 2: Skill Assessment Quizzes
+    const QUIZZES = {
+      'Mason & Civil': [
+        { q: 'Standard cement-to-river-sand mortar ratio for external waterproof plastering?', opts: ['1:4 with integral waterproofing', '1:9 dry mix', '1:12 plain cement'], ans: 0 },
+        { q: 'Minimum curing period recommended for freshly laid brick masonry & plaster?', opts: ['1 day', '7 to 10 days', 'No curing needed'], ans: 1 },
+        { q: 'Which check verifies vertical plumb accuracy on a compound wall?', opts: ['Plumb bob / Laser line level', 'Visual guess', 'Hammer tap'], ans: 0 }
+      ],
+      Electrician: [
+        { q: 'Recommended RCCB trip sensitivity for residential human shock protection?', opts: ['300 mA', '30 mA', '5 A'], ans: 1 },
+        { q: 'Why are numbered copper ferrules crimped onto MCB distribution board wires?', opts: ['Decoration only', 'Secure loose strands & circuit identification', 'Reduce voltage'], ans: 1 },
+        { q: 'Before touching any distribution panel, the first mandatory step is:', opts: ['Isolate main breaker & verify zero voltage with tester', 'Wear cotton gloves only', 'Splash water'], ans: 0 }
+      ],
+      'Plumber & Tiling': [
+        { q: 'At what pressure should concealed CPVC lines be hydro-tested before closing walls?', opts: ['No test required', '6 to 10 bar for 12–24 hrs', '0.5 bar for 5 minutes'], ans: 1 },
+        { q: 'Best grouting choice for wet bathroom floors to prevent seepage and stains?', opts: ['White chalk', '2-part Epoxy Grout', 'Plain sand'], ans: 1 },
+        { q: 'What ensures uniform gap and zero lippage when laying large vitrified tiles?', opts: ['Tile spacers & levelling clips', 'Newspaper strips', 'Thick cement blobs'], ans: 0 }
+      ],
+      Carpenter: [
+        { q: 'Which plywood grade is required for kitchen under-sink & wet-area cabinets?', opts: ['Commercial MR Ply', 'BWR / BWP Marine Plywood (IS:710)', 'Softboard'], ans: 1 },
+        { q: 'Why should raw plywood edges be sealed with PVC edge-banding or laminate?', opts: ['Moisture protection & splinter-free finish', 'Makes ply heavier', 'Optional aesthetics only'], ans: 0 },
+        { q: 'Which hinges provide silent self-closing on heavy wardrobe shutters?', opts: ['Soft-close hydraulic concealed hinges', 'Plain iron nails', 'Plastic clips'], ans: 0 }
+      ]
+    };
+
+    function renderQuiz() {
+      const trade = document.getElementById('assessTradeSelect').value;
+      const qs = QUIZZES[trade] || QUIZZES['Mason & Civil'];
+      document.getElementById('quizContainer').innerHTML = qs
+        .map(
+          (item, qi) => `<div class="quiz-q">
+            <strong style="display:block;margin-bottom:6px;font-size:13.5px;">Q${qi + 1}. ${escapeHtml(item.q)}</strong>
+            <div style="display:flex;flex-direction:column;gap:5px;font-size:13px;">
+              ${item.opts
+                .map(
+                  (op, oi) => `<label style="display:flex;align-items:center;gap:7px;cursor:pointer;">
+                    <input type="radio" name="q_${qi}" value="${oi}" ${oi === 0 ? 'checked' : ''}> ${escapeHtml(op)}
+                  </label>`
+                )
+                .join('')}
+            </div>
+          </div>`
+        )
+        .join('');
+    }
+    document.getElementById('assessTradeSelect').addEventListener('change', renderQuiz);
+    renderQuiz();
+
+    document.getElementById('submitQuizBtn').addEventListener('click', () => {
+      const trade = document.getElementById('assessTradeSelect').value;
+      const workerId = assessWorkerSelect.value;
+      const qs = QUIZZES[trade] || QUIZZES['Mason & Civil'];
+      let correct = 0;
+      qs.forEach((item, qi) => {
+        const sel = document.querySelector(`input[name="q_${qi}"]:checked`);
+        if (sel && Number(sel.value) === item.ans) correct++;
+      });
+      const pct = Math.round((correct / qs.length) * 100);
+      const tier = pct === 100 ? 'Master Craftsperson (Gold)' : pct >= 66 ? 'Verified Skilled (Silver)' : 'Needs Practice';
+      if (pct >= 66) {
+        const w = awardSkillAssessment(workerId, pct, tier);
+        document.getElementById('quizResultBox').innerHTML = `
+          <div style="padding:12px 14px;background:var(--verified-soft);border:1px solid var(--verified-border);border-radius:8px;color:var(--verified);">
+            <strong>✓ Passed (${pct}%) — ${escapeHtml(tier)}!</strong> Skill-Tested badge saved to <a href="worker-profile.html?id=${encodeURIComponent(workerId)}" style="text-decoration:underline;font-weight:700;">${escapeHtml(w?.name || workerId)}</a>.
+          </div>`;
+        showToast(`Skill badge awarded to ${w?.name || workerId}!`);
+      } else {
+        document.getElementById('quizResultBox').innerHTML = `
+          <div style="padding:12px 14px;background:var(--amber-soft);border:1px solid var(--amber-border);border-radius:8px;color:var(--amber);">
+            Score: ${pct}%. Review standard safety ratios and try again to earn the verified badge.
+          </div>`;
+      }
+    });
+
+    // Tool 3: Fair Wage & Written Work Agreement
+    function generateAgreement() {
+      const city = document.getElementById('fwCity').value;
+      const trade = fwTrade.value;
+      const days = Math.max(1, Number(document.getElementById('fwDays').value) || 5);
+      const client = document.getElementById('fwCustomer').value.trim() || 'Verified Homeowner';
+      const cityMultiplier = { Mumbai: 1.15, Bengaluru: 1.12, Pune: 1.05, Surat: 1.0, Nashik: 0.98, Jaipur: 0.96, Nagpur: 0.94 }[city] || 1;
+      const baseMap = { 'Mason & Civil': 1100, Carpenter: 1250, Electrician: 1100, 'Plumber & Tiling': 1180, Painter: 950, 'Welder & Fabricator': 1350, 'POP & Ceiling': 1050, 'Construction Helper': 720 };
+      const fairDaily = Math.round(((baseMap[trade] || 1000) * cityMultiplier) / 10) * 10;
+      const totalEst = fairDaily * days;
+
+      document.getElementById('agreementOutput').innerHTML = `
+        <div class="agreement-paper">
+          <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--border);padding-bottom:8px;margin-bottom:10px;">
+            <strong>KAAM-SETU FAIR WORK &amp; SAFETY AGREEMENT</strong>
+            <span class="mono" style="font-size:12px;color:var(--navy);">FAIR RATE BENCHMARK: ₹${fairDaily}/DAY</span>
+          </div>
+          <p style="margin:0 0 8px;"><strong>Parties:</strong> Client <u>${escapeHtml(client)}</u> &amp; Verified ${escapeHtml(trade)} Specialist (${escapeHtml(city)})</p>
+          <p style="margin:0 0 8px;"><strong>Transparent Compensation:</strong> ₹${fairDaily.toLocaleString('en-IN')}/day × ${days} day(s) = <strong>₹${totalEst.toLocaleString('en-IN')}</strong> (Zero platform commission deducted from worker wages; direct UPI/cash milestone payout).</p>
+          <p style="margin:0 0 8px;"><strong>Payment Milestones:</strong> 30% on site mobilization • 40% mid-work verification • 30% on final walkthrough &amp; KAAM-SETU job confirmation.</p>
+          <p style="margin:0;"><strong>Safety &amp; Dignity Clause:</strong> Drinking water, clean washroom access, 8-hour shift discipline, and standard PPE (safety shoes/gloves/helmet where applicable) ensured on site.</p>
+        </div>
+      `;
+    }
+    document.getElementById('genAgreementBtn').addEventListener('click', generateAgreement);
+    generateAgreement();
+  </script>
+</body>
+</html>

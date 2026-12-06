@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Discover &amp; Compare Skilled Workers — KAAM-SETU</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/main.css">
+  <style>
+    .discover-layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 22px;
+      align-items: start;
+      margin-top: 24px;
+    }
+    .filter-panel {
+      padding: 18px;
+      position: sticky;
+      top: 86px;
+    }
+    .filter-group {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .filter-group:last-of-type {
+      border-bottom: 0;
+    }
+    .city-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+    .city-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .city-pill.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+    .compare-bar {
+      position: sticky;
+      bottom: 14px;
+      z-index: 35;
+      margin-top: 20px;
+      background: var(--bg-dark);
+      color: #fff;
+      border-radius: var(--radius-md);
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: var(--shadow-lg);
+      flex-wrap: wrap;
+    }
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    .compare-table th,
+    .compare-table td {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    .compare-table th {
+      background: var(--bg-inset);
+      font-weight: 700;
+      width: 170px;
+    }
+    .mobile-filter-toggle {
+      display: none;
+      margin-bottom: 12px;
+      width: 100%;
+    }
+    @media (max-width: 960px) {
+      .discover-layout {
+        grid-template-columns: 1fr;
+      }
+      .mobile-filter-toggle {
+        display: inline-flex;
+      }
+      .filter-panel {
+        position: static;
+        display: none;
+      }
+      .filter-panel.mobile-open {
+        display: block;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="page-header">
+      <div class="container">
+        <div class="breadcrumb"><a href="index.html">Home</a> <span>/</span> <span>Discover Workers</span></div>
+        <h1 class="page-title">Discover Verified Workers &amp; Portfolios</h1>
+        <p class="page-subtitle">Search skilled craftspeople by trade, locality, experience, verification badges, and daily rate — and compare up to 3 profiles side-by-side.</p>
+      </div>
+    </section>
+
+    <div class="container discover-layout">
+      <div>
+        <button type="button" class="btn btn-outline mobile-filter-toggle" id="mobileFilterToggle" aria-expanded="false" aria-controls="filterPanel"><span aria-hidden="true">⚙</span> Show / Hide Search Filters</button>
+        <!-- Filter Sidebar -->
+        <aside class="card filter-panel" id="filterPanel" aria-label="Search filters">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <h2 style="margin:0;font-size:16px;font-weight:800;">Filter Workers</h2>
+          <button type="button" class="btn btn-subtle btn-sm" id="resetFiltersBtn">Reset</button>
+        </div>
+        <!-- End filterPanel wrapper opened below -->
+
+        <div class="filter-group field">
+          <label class="field-label" for="searchInput">Keyword / Skill / Worker ID</label>
+          <input class="input" type="search" id="searchInput" placeholder="e.g. Waterproof, Teak, KS-PNQ...">
+        </div>
+
+        <div class="filter-group field">
+          <label class="field-label" for="tradeSelect">Trade / Occupation</label>
+          <select class="select" id="tradeSelect">
+            <option value="">All Trades</option>
+          </select>
+        </div>
+
+        <div class="filter-group field">
+          <label class="field-label" for="availSelect">Availability</label>
+          <select class="select" id="availSelect">
+            <option value="">Any Availability</option>
+            <option value="Available Today">Available Today</option>
+            <option value="Available This Week">Available This Week</option>
+            <option value="Currently on Site">Currently on Site</option>
+          </select>
+        </div>
+
+        <div class="filter-group field">
+          <label class="field-label" for="expSelect">Minimum Experience</label>
+          <select class="select" id="expSelect">
+            <option value="0">Any Experience</option>
+            <option value="3">3+ Years</option>
+            <option value="5">5+ Years</option>
+            <option value="10">10+ Years</option>
+          </select>
+        </div>
+
+        <div class="filter-group field">
+          <label class="field-label" for="rateRange">Max Daily Rate: <span id="rateVal">₹2,000</span></label>
+          <input type="range" id="rateRange" min="600" max="2000" step="50" value="2000">
+        </div>
+
+        <div class="filter-group">
+          <span class="field-label" style="display:block;margin-bottom:8px;">Trust &amp; Verification</span>
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:6px;cursor:pointer;">
+            <input type="checkbox" id="chkKyc"> Aadhaar / KYC Verified
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:6px;cursor:pointer;">
+            <input type="checkbox" id="chkSkillTested"> Skill-Tested Badge
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">
+            <input type="checkbox" id="chkBeforeAfter"> Has Before &amp; After Proof
+          </label>
+        </div>
+      </aside>
+      </div>
+
+      <!-- Results Area -->
+      <section aria-label="Search results">
+        <div class="city-pills" id="cityPills"></div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap;">
+          <div id="resultCount" aria-live="polite" style="font-size:14px;font-weight:700;color:var(--text-secondary);">Showing workers...</div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <label for="sortSelect" style="font-size:13px;color:var(--text-muted);font-weight:600;">Sort by:</label>
+            <select class="select" id="sortSelect" style="width:auto;padding:6px 10px;font-size:13px;">
+              <option value="rating">Highest Rated</option>
+              <option value="jobs">Most Verified Jobs</option>
+              <option value="exp">Most Experience</option>
+              <option value="rateAsc">Daily Rate: Low to High</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2" id="workersGrid"></div>
+        <div id="paginationBar" style="display:flex;justify-content:center;align-items:center;gap:10px;margin-top:20px;flex-wrap:wrap;"></div>
+
+        <div class="card" id="emptyState" style="display:none;padding:34px;text-align:center;">
+          <h3 style="margin:0 0 8px;">No matching workers found</h3>
+          <p style="margin:0 0 14px;color:var(--text-secondary);">Try clearing one of the filters or switching to All Cities.</p>
+          <button type="button" class="btn btn-primary btn-sm" id="emptyResetBtn">Show All Workers</button>
+        </div>
+
+        <!-- Sticky Compare Tray -->
+        <div class="compare-bar" id="compareBar" style="display:none;">
+          <div>
+            <strong id="compareBarTitle">0 workers selected for comparison</strong>
+            <div style="font-size:12px;color:rgba(247,244,238,0.75);" id="compareBarNames"></div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn btn-subtle btn-sm" id="clearCompareBtn" style="color:var(--text-primary);">Clear</button>
+            <button type="button" class="btn btn-primary btn-sm" id="openCompareBtn">Compare Side-by-Side</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Compare Modal -->
+  <dialog class="ks-dialog" id="compareDialog" aria-labelledby="compareDialogTitle" style="max-width:920px;">
+    <div class="dialog-head">
+      <h3 id="compareDialogTitle">Side-by-Side Worker Comparison</h3>
+      <button type="button" class="btn btn-subtle btn-sm" id="closeCompareX">Close</button>
+    </div>
+    <div class="dialog-body" id="compareDialogBody"></div>
+    <div class="dialog-foot">
+      <button type="button" class="btn btn-outline btn-sm" id="closeCompareBtn">Done</button>
+    </div>
+  </dialog>
+
+  <script type="module">
+    import { renderHeader, renderFooter, renderWorkerCard, showToast, escapeHtml } from './js/components.js';
+    import { TRADE_CATEGORIES } from './js/data.js';
+    import { loadState, toggleCompare, clearCompare } from './js/store.js';
+
+    renderHeader('discover');
+    renderFooter();
+
+    const params = new URLSearchParams(window.location.search);
+    const searchInput = document.getElementById('searchInput');
+    const tradeSelect = document.getElementById('tradeSelect');
+    const availSelect = document.getElementById('availSelect');
+    const expSelect = document.getElementById('expSelect');
+    const rateRange = document.getElementById('rateRange');
+    const rateVal = document.getElementById('rateVal');
+    const chkKyc = document.getElementById('chkKyc');
+    const chkSkillTested = document.getElementById('chkSkillTested');
+    const chkBeforeAfter = document.getElementById('chkBeforeAfter');
+    const sortSelect = document.getElementById('sortSelect');
+
+    TRADE_CATEGORIES.forEach((tr) => {
+      const opt = document.createElement('option');
+      opt.value = tr.id;
+      opt.textContent = tr.label;
+      tradeSelect.appendChild(opt);
+    });
+
+    if (params.get('q')) searchInput.value = params.get('q');
+    if (params.get('trade')) tradeSelect.value = params.get('trade');
+    if (params.get('avail')) availSelect.value = params.get('avail');
+
+    let selectedCity = params.get('city') || '';
+    let currentPage = 1;
+    const PAGE_SIZE = 12;
+
+    function renderCityPills() {
+      const workers = loadState().workers;
+      const cities = ['All Cities', ...new Set(workers.map((w) => w.city))];
+      const wrap = document.getElementById('cityPills');
+      wrap.innerHTML = '';
+      cities.forEach((c) => {
+        const val = c === 'All Cities' ? '' : c;
+        const count = val ? workers.filter((w) => w.city === val).length : workers.length;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `city-pill ${selectedCity === val ? 'active' : ''}`;
+        btn.textContent = `${c} (${count})`;
+        btn.addEventListener('click', () => {
+          selectedCity = val;
+          currentPage = 1;
+          renderCityPills();
+          renderResults();
+        });
+        wrap.appendChild(btn);
+      });
+    }
+
+    function updateCompareBar() {
+      const state = loadState();
+      const bar = document.getElementById('compareBar');
+      const ids = state.compareIds || [];
+      if (ids.length === 0) {
+        bar.style.display = 'none';
+        return;
+      }
+      bar.style.display = 'flex';
+      const selected = ids.map((id) => state.workers.find((w) => w.id === id)).filter(Boolean);
+      document.getElementById('compareBarTitle').textContent = `${selected.length} / 3 workers selected for comparison`;
+      document.getElementById('compareBarNames').textContent = selected.map((w) => `${w.name} (${w.trade})`).join('  •  ');
+    }
+
+    function renderResults() {
+      const state = loadState();
+      const q = searchInput.value.trim().toLowerCase();
+      const trade = tradeSelect.value;
+      const avail = availSelect.value;
+      const minExp = Number(expSelect.value);
+      const maxRate = Number(rateRange.value);
+
+      let list = state.workers.filter((w) => {
+        if (selectedCity && w.city !== selectedCity) return false;
+        if (trade && w.trade !== trade) return false;
+        if (avail && w.availability !== avail) return false;
+        if (w.experienceYears < minExp) return false;
+        if (w.dailyRate > maxRate) return false;
+        if (chkKyc.checked && !w.verification?.kyc) return false;
+        if (chkSkillTested.checked && !w.verification?.skillTested) return false;
+        if (chkBeforeAfter.checked && !(w.portfolio || []).some((p) => p.hasBeforeAfter)) return false;
+        if (q) {
+          const hay = [w.id, w.name, w.trade, w.specialty, w.city, w.locality, w.pincode, ...(w.skills || [])]
+            .join(' ')
+            .toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const sortBy = sortSelect.value;
+      list.sort((a, b) => {
+        if (sortBy === 'jobs') return b.completedJobsCount - a.completedJobsCount;
+        if (sortBy === 'exp') return b.experienceYears - a.experienceYears;
+        if (sortBy === 'rateAsc') return a.dailyRate - b.dailyRate;
+        return b.rating - a.rating;
+      });
+
+      const grid = document.getElementById('workersGrid');
+      const empty = document.getElementById('emptyState');
+      const pagBar = document.getElementById('paginationBar');
+      const totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+      if (currentPage > totalPages) currentPage = 1;
+      const startIdx = (currentPage - 1) * PAGE_SIZE;
+      const pageItems = list.slice(startIdx, startIdx + PAGE_SIZE);
+
+      document.getElementById('resultCount').textContent = `${list.length} verified worker${list.length === 1 ? '' : 's'} matching criteria (Page ${currentPage} of ${totalPages})`;
+
+      grid.innerHTML = '';
+      pagBar.innerHTML = '';
+      if (list.length === 0) {
+        empty.style.display = 'block';
+      } else {
+        empty.style.display = 'none';
+        pageItems.forEach((w) => {
+          grid.appendChild(
+            renderWorkerCard(w, {
+              showCompare: true,
+              compareIds: state.compareIds || [],
+              onCompareToggle: (workerId, checkbox) => {
+                const res = toggleCompare(workerId);
+                if (res.limitReached) {
+                  checkbox.checked = false;
+                  showToast('You can compare up to 3 workers at a time.');
+                }
+                updateCompareBar();
+              }
+            })
+          );
+        });
+
+        if (totalPages > 1) {
+          for (let p = 1; p <= totalPages; p++) {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = `btn btn-sm ${p === currentPage ? 'btn-primary' : 'btn-outline'}`;
+            b.textContent = `Page ${p}`;
+            b.addEventListener('click', () => {
+              currentPage = p;
+              renderResults();
+              window.scrollTo({ top: 180, behavior: 'smooth' });
+            });
+            pagBar.appendChild(b);
+          }
+        }
+      }
+      updateCompareBar();
+    }
+
+    function resetAll() {
+      searchInput.value = '';
+      tradeSelect.value = '';
+      availSelect.value = '';
+      expSelect.value = '0';
+      rateRange.value = '2000';
+      rateVal.textContent = '₹2,000';
+      chkKyc.checked = false;
+      chkSkillTested.checked = false;
+      chkBeforeAfter.checked = false;
+      selectedCity = '';
+      currentPage = 1;
+      renderCityPills();
+      renderResults();
+    }
+
+    searchInput.addEventListener('input', () => {
+      currentPage = 1;
+      renderResults();
+    });
+    [tradeSelect, availSelect, expSelect, sortSelect, chkKyc, chkSkillTested, chkBeforeAfter].forEach((el) => {
+      el.addEventListener('change', () => {
+        currentPage = 1;
+        renderResults();
+      });
+    });
+    rateRange.addEventListener('input', () => {
+      currentPage = 1;
+      rateVal.textContent = `₹${Number(rateRange.value).toLocaleString('en-IN')}`;
+      renderResults();
+    });
+
+    document.getElementById('resetFiltersBtn').addEventListener('click', resetAll);
+    const mfBtn = document.getElementById('mobileFilterToggle');
+    const fpEl = document.getElementById('filterPanel');
+    if (mfBtn && fpEl) {
+      mfBtn.addEventListener('click', () => {
+        const open = fpEl.classList.toggle('mobile-open');
+        mfBtn.setAttribute('aria-expanded', String(open));
+        mfBtn.textContent = open ? '✕ Hide Search Filters' : '⚙ Show Search Filters';
+      });
+    }
+    document.getElementById('emptyResetBtn').addEventListener('click', resetAll);
+
+    document.getElementById('clearCompareBtn').addEventListener('click', () => {
+      clearCompare();
+      renderResults();
+    });
+
+    const compareDialog = document.getElementById('compareDialog');
+    document.getElementById('openCompareBtn').addEventListener('click', () => {
+      const state = loadState();
+      const workers = (state.compareIds || []).map((id) => state.workers.find((w) => w.id === id)).filter(Boolean);
+      if (workers.length < 2) {
+        showToast('Select at least 2 workers to compare side-by-side.');
+        return;
+      }
+      const rows = [
+        ['Worker ID', (w) => `<span class="mono">${escapeHtml(w.id)}</span>`],
+        ['Trade &amp; Specialty', (w) => `<strong>${escapeHtml(w.trade)}</strong><br><small>${escapeHtml(w.specialty)}</small>`],
+        ['Location &amp; Radius', (w) => `${escapeHtml(w.locality)}, ${escapeHtml(w.city)} (${w.serviceRadiusKm} km)`],
+        ['Availability', (w) => escapeHtml(w.availability)],
+        ['Daily Rate', (w) => `<strong>₹${w.dailyRate}/day</strong>`],
+        ['Experience', (w) => `${w.experienceYears} years`],
+        ['Rating &amp; Verified Jobs', (w) => `★ ${w.rating} (${w.completedJobsCount} confirmed jobs)`],
+        ['Verification Badges', (w) => `${w.verification?.kyc ? '✓ KYC ' : ''}${w.verification?.skillTested ? '★ Skill-Tested ' : ''}${w.verification?.eShramLinked ? '✓ e-Shram' : ''}`],
+        ['Tools Owned', (w) => escapeHtml((w.toolsOwned || []).join(', '))],
+        ['Languages', (w) => escapeHtml((w.languages || []).join(', '))],
+        ['Action', (w) => `<a href="worker-profile.html?id=${encodeURIComponent(w.id)}" class="btn btn-primary btn-sm">Open Full Profile</a>`]
+      ];
+      document.getElementById('compareDialogBody').innerHTML = `
+        <div style="overflow-x:auto;">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>Attribute</th>
+                ${workers.map((w) => `<th style="width:auto;"><div style="display:flex;align-items:center;gap:8px;"><img src="${escapeHtml(w.avatar)}" alt="${escapeHtml(w.name)}" style="width:36px;height:36px;border-radius:6px;object-fit:cover;"><span>${escapeHtml(w.name)}</span></div></th>`).join('')}
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.map(([lbl, fn]) => `<tr><th>${lbl}</th>${workers.map((w) => `<td>${fn(w)}</td>`).join('')}</tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+      compareDialog.showModal();
+    });
+
+    document.getElementById('closeCompareBtn').addEventListener('click', () => compareDialog.close());
+    document.getElementById('closeCompareX').addEventListener('click', () => compareDialog.close());
+
+    renderCityPills();
+    renderResults();
+  </script>
+</body>
+</html>

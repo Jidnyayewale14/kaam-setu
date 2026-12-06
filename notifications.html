@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notifications Center — KAAM-SETU</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+  <main>
+    <section class="page-header">
+      <div class="container" style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;">
+        <div>
+          <div class="breadcrumb"><a href="index.html">Home</a> <span>/</span> <span>Notifications</span></div>
+          <h1 class="page-title">Notifications &amp; Booking Alerts</h1>
+          <p class="page-subtitle">Real-time alerts for slot bookings, worker profile requests, job applications, and completion confirmations.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline btn-sm" id="markAllReadBtn">✓ Mark All Read</button>
+          <a href="my-bookings.html" class="btn btn-primary btn-sm">View My Bookings →</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="container" style="margin-top:22px;">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;" role="group" aria-label="Filter notifications">
+        <button type="button" class="btn btn-navy btn-sm n-filter" aria-pressed="true" data-target="all">All Alerts</button>
+        <button type="button" class="btn btn-outline btn-sm n-filter" aria-pressed="false" data-target="customer">Customer &amp; Booking Alerts</button>
+        <button type="button" class="btn btn-outline btn-sm n-filter" aria-pressed="false" data-target="worker">Worker Profile Alerts</button>
+      </div>
+
+      <div id="notificationsContainer" style="display:flex;flex-direction:column;gap:12px;"></div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { renderHeader, renderFooter, showToast, escapeHtml } from './js/components.js';
+    import { loadState, markNotificationRead, markAllNotificationsRead } from './js/store.js';
+
+    renderHeader('notifications');
+    renderFooter();
+
+    let targetFilter = 'all';
+
+    function renderNotifications() {
+      const state = loadState();
+      const all = state.notifications || [];
+      const list = targetFilter === 'all' ? all : all.filter((n) => n.target === targetFilter);
+
+      const wrap = document.getElementById('notificationsContainer');
+      wrap.innerHTML = '';
+
+      if (list.length === 0) {
+        wrap.innerHTML = '<div class="card" style="padding:28px;text-align:center;color:var(--text-muted);">No notifications in this category yet. Book a worker slot to see live alerts here!</div>';
+        return;
+      }
+
+      list.forEach((n) => {
+        const card = document.createElement('article');
+        card.className = 'card card-hover';
+        card.style.cssText = `padding:16px 18px;border-left:4px solid ${n.target === 'worker' ? 'var(--accent)' : 'var(--navy)'};opacity:${n.read ? '0.82' : '1'};`;
+        card.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
+            <div>
+              <div style="display:flex;gap:8px;align-items:center;margin-bottom:4px;flex-wrap:wrap;">
+                <span class="badge ${n.target === 'worker' ? 'badge-accent' : 'badge-navy'}">${n.target === 'worker' ? 'Worker Profile Alert' : 'Customer Booking Alert'}</span>
+                ${!n.read ? '<span class="badge badge-verified">New</span>' : '<span class="badge badge-neutral">Read</span>'}
+                <span style="font-size:12px;color:var(--text-muted);">${escapeHtml(n.time)}</span>
+              </div>
+              <strong style="display:block;font-size:14.5px;margin-bottom:3px;">${escapeHtml(n.title || 'Platform Notification')}</strong>
+              <p style="margin:0;font-size:13.5px;color:var(--text-secondary);">${escapeHtml(n.text)}</p>
+            </div>
+            <div style="display:flex;gap:7px;flex-wrap:wrap;">
+              ${n.workerId ? `<a href="worker-profile.html?id=${encodeURIComponent(n.workerId)}#profileNotifications" class="btn btn-outline btn-sm">Open Worker Profile</a>` : ''}
+              ${n.appointmentId ? `<a href="my-bookings.html" class="btn btn-navy btn-sm">Open My Bookings</a>` : ''}
+              ${!n.read ? `<button type="button" class="btn btn-subtle btn-sm mark-one" data-id="${escapeHtml(n.id)}">Mark Read</button>` : ''}
+            </div>
+          </div>
+        `;
+        const btn = card.querySelector('.mark-one');
+        if (btn) {
+          btn.addEventListener('click', () => {
+            markNotificationRead(n.id);
+            renderNotifications();
+          });
+        }
+        wrap.appendChild(card);
+      });
+    }
+
+    document.querySelectorAll('.n-filter').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.n-filter').forEach((b) => {
+          b.classList.remove('btn-navy');
+          b.classList.add('btn-outline');
+          b.setAttribute('aria-pressed', 'false');
+        });
+        btn.classList.remove('btn-outline');
+        btn.classList.add('btn-navy');
+        btn.setAttribute('aria-pressed', 'true');
+        targetFilter = btn.dataset.target;
+        renderNotifications();
+      });
+    });
+
+    document.getElementById('markAllReadBtn').addEventListener('click', () => {
+      markAllNotificationsRead();
+      showToast('All notifications marked as read.');
+      renderNotifications();
+    });
+
+    renderNotifications();
+  </script>
+</body>
+</html>

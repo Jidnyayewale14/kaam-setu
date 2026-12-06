@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Worker Digital Identity — KAAM-SETU</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/main.css">
+  <style>
+    .onboard-layout {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 24px;
+      margin-top: 24px;
+      align-items: start;
+    }
+    .voice-box {
+      background: linear-gradient(135deg, #1d3557 0%, #243e63 100%);
+      color: #fff;
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .voice-sample-btn {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fff;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .voice-sample-btn:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+    @media (max-width: 920px) {
+      .onboard-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="page-header">
+      <div class="container">
+        <div class="breadcrumb"><a href="index.html">Home</a> <span>/</span> <span>Create Worker Identity</span></div>
+        <h1 class="page-title">Create Your Digital Worker Identity &amp; Portfolio</h1>
+        <p class="page-subtitle">Speak in Hindi, Marathi, or English — or fill the guided form below to get your unique KAAM-SETU Worker ID and scannable QR card instantly.</p>
+      </div>
+    </section>
+
+    <div class="container onboard-layout">
+      <div>
+        <!-- Voice-Assisted Multilingual Profile Builder -->
+        <section class="voice-box" id="voice">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+            <span class="badge badge-verified">Voice-Assisted Onboarding (EN / हिन्दी / मराठी)</span>
+            <label class="sr-only" for="voiceLangSelect">Voice recognition language</label>
+            <select id="voiceLangSelect" class="select" style="width:auto;padding:4px 9px;font-size:12px;background:#fff;color:var(--text-primary);">
+              <option value="hi-IN">Hindi (हिन्दी)</option>
+              <option value="mr-IN">Marathi (मराठी)</option>
+              <option value="en-IN">English (India)</option>
+            </select>
+          </div>
+          <h2 style="margin:0 0 6px;font-size:18px;">Speak About Your Work to Auto-Fill Profile</h2>
+          <p style="margin:0 0 12px;font-size:13px;color:rgba(255,255,255,0.82);">
+            Tap “Start Voice Input” or try a one-tap spoken sample below. Our smart parser extracts your Name, Trade, Experience, City, and Daily Rate.
+          </p>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center;">
+            <button type="button" class="btn btn-primary btn-sm" id="micBtn">🎙 Start Voice Input</button>
+            <span id="voiceWaveAnim" class="voice-wave" style="display:none;" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span>
+            <button type="button" class="voice-sample-btn" data-sample="Mera naam Santosh Sawant hai, main 10 saal se Pune mein carpenter aur modular furniture ka kaam karta hoon, daily rate 1200 rupaye">Sample (Hindi): Carpenter in Pune</button>
+            <button type="button" class="voice-sample-btn" data-sample="माझे नाव दीपक मोरे आहे, मी 9 वर्षे Nagpur मध्ये electrician काम करतो, daily rate 1100 रुपये">Sample (Marathi): Electrician in Nagpur</button>
+          </div>
+
+          <label class="sr-only" for="voiceTranscript">Spoken voice transcript</label>
+          <textarea class="textarea" id="voiceTranscript" style="background:rgba(255,255,255,0.96);color:var(--text-primary);min-height:66px;" placeholder="Spoken transcript appears here..."></textarea>
+          <div style="display:flex;justify-content:flex-end;margin-top:8px;">
+            <button type="button" class="btn btn-subtle btn-sm" id="parseVoiceBtn" style="color:var(--text-primary);">Extract Fields into Form ↓</button>
+          </div>
+        </section>
+
+        <!-- Registration Form -->
+        <form class="card" id="workerCreateForm" style="padding:24px;display:flex;flex-direction:column;gap:16px;">
+          <h2 style="margin:0;font-size:18px;">1. Professional Identity &amp; Contact</h2>
+
+          <div class="grid-2">
+            <div class="field">
+              <label class="field-label" for="wName">Full Name</label>
+              <input class="input" id="wName" required placeholder="e.g. Santosh Sawant">
+            </div>
+            <div class="field">
+              <label class="field-label" for="wPhone">Mobile / WhatsApp Number</label>
+              <input class="input" id="wPhone" required placeholder="+91 98220 XXXXX">
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label class="field-label" for="wTrade">Primary Occupation / Trade</label>
+              <select class="select" id="wTrade"></select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="wExp">Years of Hands-On Experience</label>
+              <input class="input" type="number" id="wExp" min="0" max="50" value="6" required>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="wSpecialty">Key Specialisation</label>
+            <input class="input" id="wSpecialty" required placeholder="e.g. Waterproof Plastering, Exposed Brick &amp; Kitchen Tiling">
+          </div>
+
+          <div class="grid-3">
+            <div class="field">
+              <label class="field-label" for="wCity">City</label>
+              <select class="select" id="wCity">
+                <option>Pune</option>
+                <option>Mumbai</option>
+                <option>Nagpur</option>
+                <option>Jaipur</option>
+                <option>Surat</option>
+                <option>Nashik</option>
+                <option>Bengaluru</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="wLocality">Locality / Naka Area</label>
+              <input class="input" id="wLocality" required placeholder="e.g. Kothrud">
+            </div>
+            <div class="field">
+              <label class="field-label" for="wPincode">Pin Code</label>
+              <input class="input" id="wPincode" value="411038">
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="field">
+              <label class="field-label" for="wRate">Indicative Daily Rate (₹)</label>
+              <input class="input" type="number" id="wRate" min="400" max="5000" value="1050" required>
+            </div>
+            <div class="field">
+              <label class="field-label" for="wAvail">Availability</label>
+              <select class="select" id="wAvail">
+                <option>Available Today</option>
+                <option>Available This Week</option>
+                <option>Currently on Site</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="wRadius">Service Radius (km)</label>
+              <input class="input" type="number" id="wRadius" min="2" max="100" value="15">
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label class="field-label" for="wSkills">Skills (comma-separated)</label>
+              <input class="input" id="wSkills" placeholder="e.g. Brick Masonry, Waterproofing, PCC Flooring">
+            </div>
+            <div class="field">
+              <label class="field-label" for="wTools">Tools Owned (comma-separated)</label>
+              <input class="input" id="wTools" placeholder="e.g. Laser Level, Hammer Drill, Trowel Kit">
+            </div>
+          </div>
+
+          <div style="display:flex;gap:16px;flex-wrap:wrap;padding:12px;background:var(--bg-inset);border:1px solid var(--border);border-radius:var(--radius-xs);">
+            <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;">
+              <input type="checkbox" id="wKyc" checked> Verify via Aadhaar / Phone OTP
+            </label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;">
+              <input type="checkbox" id="wEShram" checked> Link e-Shram UAN / Trade License
+            </label>
+          </div>
+
+          <hr style="border:0;border-top:1px solid var(--border);width:100%;">
+
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <h2 style="margin:0;font-size:18px;">2. First Portfolio Work &amp; AI Auto-Categorisation</h2>
+            <button type="button" class="btn btn-navy btn-sm" id="aiTagBtn">✨ Auto-Categorise &amp; Tag Project</button>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="pDesc">Describe a Completed Project (Rough note in your own words)</label>
+            <textarea class="textarea" id="pDesc" placeholder="e.g. Fixed dampness and painted 2BHK living room with putty and terracotta texture in Kothrud in 5 days..."></textarea>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label class="field-label" for="pTitle">Project Title</label>
+              <input class="input" id="pTitle" placeholder="e.g. 2BHK Damp Proofing &amp; Interior Painting">
+            </div>
+            <div class="field">
+              <label class="field-label" for="pMaterials">Materials Used (Auto-filled by AI tagger)</label>
+              <input class="input" id="pMaterials" placeholder="e.g. Wall Putty, Damp-Block Primer">
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label class="field-label" for="pPhotoUpload">Upload Work Photo (or use realistic sample)</label>
+              <input class="input" type="file" id="pPhotoUpload" accept="image/*">
+            </div>
+            <div class="field">
+              <label class="field-label" for="pBeforeUpload">Optional "Before" Photo (for Before/After slider)</label>
+              <input class="input" type="file" id="pBeforeUpload" accept="image/*">
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:flex-end;gap:10px;">
+            <a href="discover.html" class="btn btn-outline">Cancel</a>
+            <button type="submit" class="btn btn-primary btn-lg">Generate My Worker ID &amp; QR Profile →</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Live Digital Identity Card Preview -->
+      <aside class="card" style="padding:20px;position:sticky;top:86px;">
+        <span class="badge badge-navy" style="margin-bottom:8px;">Live Digital Card Preview</span>
+        <h3 style="margin:0 0 12px;font-size:16px;">Your Portable KAAM-SETU Identity</h3>
+        <div style="border:1px solid var(--border-strong);border-radius:12px;padding:16px;background:linear-gradient(180deg,#fff 0%,#f7f4ee 100%);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <strong style="font-size:13px;color:var(--accent);">KAAM-SETU WORKER ID</strong>
+            <span class="mono" id="prevId" style="font-size:11.5px;font-weight:700;color:var(--navy);">KS-PNQ-2026-NEW</span>
+          </div>
+          <div style="margin-bottom:10px;">
+            <strong id="prevName" style="font-size:18px;display:block;">Your Name</strong>
+            <span id="prevTrade" style="font-size:13.5px;color:var(--accent);font-weight:700;">Mason &amp; Civil</span>
+            <div id="prevLoc" style="font-size:12.5px;color:var(--text-muted);">Kothrud, Pune • ₹1050/day</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;padding-top:10px;border-top:1px solid var(--border);">
+            <div id="prevQr" style="background:#fff;padding:4px;border:1px solid var(--border);border-radius:6px;"></div>
+            <div style="font-size:11.5px;color:var(--text-secondary);">
+              Instant QR verification ready as soon as you submit. Printable PVC ID card &amp; WhatsApp share link included.
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script type="module">
+    import { renderHeader, renderFooter, showToast } from './js/components.js';
+    import { TRADE_CATEGORIES } from './js/data.js';
+    import { addWorker, categorizePortfolioText, parseVoiceTranscript, readImageFileAsDataUrl } from './js/store.js';
+    import { renderQrSvg } from './js/qr.js';
+
+    renderHeader('create-profile');
+    renderFooter();
+
+    const tradeSelect = document.getElementById('wTrade');
+    TRADE_CATEGORIES.forEach((tr) => {
+      const opt = document.createElement('option');
+      opt.value = tr.id;
+      opt.textContent = tr.label;
+      tradeSelect.appendChild(opt);
+    });
+
+    let uploadedAfterDataUrl = '';
+    let uploadedBeforeDataUrl = '';
+
+    document.getElementById('pPhotoUpload').addEventListener('change', (e) => {
+      readImageFileAsDataUrl(e.target.files[0], (url) => {
+        uploadedAfterDataUrl = url;
+        showToast('Work photo attached to portfolio preview.');
+      });
+    });
+    document.getElementById('pBeforeUpload').addEventListener('change', (e) => {
+      readImageFileAsDataUrl(e.target.files[0], (url) => {
+        uploadedBeforeDataUrl = url;
+        showToast('Before photo attached for comparison slider.');
+      });
+    });
+
+    function updatePreview() {
+      const name = document.getElementById('wName').value.trim() || 'Your Name';
+      const trade = tradeSelect.value;
+      const city = document.getElementById('wCity').value;
+      const loc = document.getElementById('wLocality').value.trim() || 'City Area';
+      const rate = document.getElementById('wRate').value || '1050';
+      document.getElementById('prevName').textContent = name;
+      document.getElementById('prevTrade').textContent = trade;
+      document.getElementById('prevLoc').textContent = `${loc}, ${city} • ₹${rate}/day`;
+      document.getElementById('prevQr').innerHTML = renderQrSvg(`https://kaam-setu.in/worker-profile.html?name=${encodeURIComponent(name)}`, { size: 78 });
+    }
+
+    ['wName', 'wTrade', 'wCity', 'wLocality', 'wRate'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', updatePreview);
+      document.getElementById(id).addEventListener('change', updatePreview);
+    });
+
+    // Voice Input
+    document.querySelectorAll('.voice-sample-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.getElementById('voiceTranscript').value = btn.dataset.sample;
+        applyVoiceTranscript();
+      });
+    });
+
+    function applyVoiceTranscript() {
+      const txt = document.getElementById('voiceTranscript').value.trim();
+      if (!txt) return;
+      const parsed = parseVoiceTranscript(txt);
+      if (parsed.name) document.getElementById('wName').value = parsed.name;
+      tradeSelect.value = parsed.trade;
+      document.getElementById('wCity').value = parsed.city;
+      document.getElementById('wExp').value = parsed.experienceYears;
+      document.getElementById('wRate').value = parsed.dailyRate;
+      document.getElementById('wSpecialty').value = `${parsed.trade} Specialist (${parsed.experienceYears} yrs experience)`;
+      if (!document.getElementById('wLocality').value) document.getElementById('wLocality').value = 'Central Locality';
+      updatePreview();
+      showToast('Voice details extracted into your profile form!');
+    }
+
+    document.getElementById('parseVoiceBtn').addEventListener('click', applyVoiceTranscript);
+
+    document.getElementById('micBtn').addEventListener('click', () => {
+      const wave = document.getElementById('voiceWaveAnim');
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        wave.style.display = 'inline-flex';
+        setTimeout(() => (wave.style.display = 'none'), 1600);
+        showToast('Browser mic speech API unavailable here — try one of the quick voice samples!');
+        return;
+      }
+      const rec = new SpeechRec();
+      rec.lang = document.getElementById('voiceLangSelect').value;
+      rec.interimResults = false;
+      wave.style.display = 'inline-flex';
+      rec.onresult = (event) => {
+        wave.style.display = 'none';
+        const transcript = event.results[0][0].transcript;
+        document.getElementById('voiceTranscript').value = transcript;
+        applyVoiceTranscript();
+      };
+      rec.onerror = () => {
+        wave.style.display = 'none';
+        showToast('Mic permission denied or unavailable; use the voice sample buttons.');
+      };
+      rec.onend = () => (wave.style.display = 'none');
+      rec.start();
+      showToast('Listening... Speak your name, trade, city, experience & daily rate.');
+    });
+
+    // AI Portfolio Auto-Categoriser
+    document.getElementById('aiTagBtn').addEventListener('click', () => {
+      const raw = document.getElementById('pDesc').value.trim() || `${tradeSelect.value} completed residential project`;
+      const result = categorizePortfolioText(raw);
+      tradeSelect.value = result.category;
+      if (!document.getElementById('pTitle').value.trim()) {
+        document.getElementById('pTitle').value = `${result.category} Site Completion (${document.getElementById('wLocality').value || document.getElementById('wCity').value})`;
+      }
+      document.getElementById('pMaterials').value = result.materials;
+      document.getElementById('pDesc').value = result.polishedSummary;
+      if (!document.getElementById('wSkills').value.trim()) {
+        document.getElementById('wSkills').value = result.tags.join(', ');
+      }
+      updatePreview();
+      showToast(`AI Categoriser tagged project under "${result.category}" with materials!`);
+    });
+
+    // Submit Profile
+    document.getElementById('workerCreateForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const trade = tradeSelect.value;
+      const defaultPortfolioImg = {
+        'Mason & Civil': 'assets/images/real/w_masonry_1.jpg',
+        Carpenter: 'assets/images/real/w_carpentry_3.jpg',
+        Electrician: 'assets/images/project-electrical-after.jpg',
+        'Plumber & Tiling': 'assets/images/real/w_plumbing_1.jpg',
+        Painter: 'assets/images/real/w_painting_3.jpg',
+        'Welder & Fabricator': 'assets/images/real/w_gate_2.jpg'
+      }[trade] || 'assets/images/real/w_masonry_1.jpg';
+
+      const pTitle = document.getElementById('pTitle').value.trim();
+      const pDesc = document.getElementById('pDesc').value.trim();
+
+      const worker = addWorker({
+        name: document.getElementById('wName').value.trim(),
+        phone: document.getElementById('wPhone').value.trim(),
+        trade,
+        experienceYears: document.getElementById('wExp').value,
+        specialty: document.getElementById('wSpecialty').value.trim(),
+        city: document.getElementById('wCity').value,
+        locality: document.getElementById('wLocality').value.trim(),
+        pincode: document.getElementById('wPincode').value.trim(),
+        dailyRate: document.getElementById('wRate').value,
+        availability: document.getElementById('wAvail').value,
+        serviceRadiusKm: document.getElementById('wRadius').value,
+        skills: document.getElementById('wSkills').value.split(',').map((s) => s.trim()).filter(Boolean),
+        toolsOwned: document.getElementById('wTools').value.split(',').map((s) => s.trim()).filter(Boolean),
+        kycVerified: document.getElementById('wKyc').checked,
+        eShramLinked: document.getElementById('wEShram').checked,
+        portfolio:
+          pTitle || pDesc
+            ? [
+                {
+                  id: `PRJ-${Date.now().toString().slice(-4)}`,
+                  title: pTitle || `${trade} Completed Project`,
+                  category: trade,
+                  location: `${document.getElementById('wLocality').value.trim()}, ${document.getElementById('wCity').value}`,
+                  completedDate: 'Dec 2026',
+                  duration: '5 days',
+                  clientType: 'Homeowner',
+                  materials: document.getElementById('pMaterials').value.trim() || 'Standard site materials',
+                  description: pDesc || `Completed ${trade} work.`,
+                  beforeImage: uploadedBeforeDataUrl,
+                  afterImage: uploadedAfterDataUrl || defaultPortfolioImg,
+                  hasBeforeAfter: Boolean(uploadedBeforeDataUrl),
+                  mediaType: 'photo',
+                  verifiedByClient: false,
+                  verifierName: 'Self-uploaded (Ready for Client Verification)'
+                }
+              ]
+            : []
+      });
+
+      showToast(`Profile ${worker.id} created! Opening your profile...`);
+      setTimeout(() => {
+        window.location.href = `worker-profile.html?id=${encodeURIComponent(worker.id)}`;
+      }, 900);
+    });
+
+    updatePreview();
+  </script>
+</body>
+</html>

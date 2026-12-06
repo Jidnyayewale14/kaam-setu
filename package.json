@@ -1,0 +1,14 @@
+{
+  "name": "kaam-setu",
+  "version": "1.1.0",
+  "description": "KAAM-SETU — Digital Worker Identity, Work Portfolio, QR Card & Appointment Platform",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

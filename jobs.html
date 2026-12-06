@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Job Opportunities &amp; Smart Skill Matching — KAAM-SETU</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/main.css">
+  <style>
+    .match-banner {
+      background: var(--navy);
+      color: #fff;
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin: 22px 0 18px;
+    }
+    .jobs-filter-bar {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .job-card {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    @media (max-width: 820px) {
+      .jobs-filter-bar {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    @media (max-width: 520px) {
+      .jobs-filter-bar {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="page-header">
+      <div class="container" style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;">
+        <div>
+          <div class="breadcrumb"><a href="index.html">Home</a> <span>/</span> <span>Job Board</span></div>
+          <h1 class="page-title">Local Work Opportunities &amp; Smart Job Matching</h1>
+          <p class="page-subtitle">Homeowners, contractors, and housing societies post transparent work scopes. Workers apply directly by attaching real portfolio proof.</p>
+        </div>
+        <a href="post-job.html" class="btn btn-primary">+ Post a Work Requirement</a>
+      </div>
+    </section>
+
+    <div class="container">
+      <!-- Smart Worker Persona Matcher -->
+      <div class="match-banner">
+        <div>
+          <span class="badge badge-verified" style="margin-bottom:4px;">Smart Skill &amp; Location Matching</span>
+          <div style="font-size:15px;font-weight:700;">Viewing Match Scores as: <span id="activeWorkerName"></span></div>
+          <div style="font-size:12.5px;color:rgba(255,255,255,0.78);" id="activeWorkerMeta"></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <label for="workerPersonaSelect" style="font-size:12.5px;color:rgba(255,255,255,0.85);">Switch Worker Profile:</label>
+          <select id="workerPersonaSelect" class="select" style="width:auto;background:#fff;color:var(--text-primary);font-size:13px;padding:7px 10px;"></select>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div class="jobs-filter-bar">
+        <label class="sr-only" for="jobSearch">Search job title, skill, or locality</label>
+        <input type="search" id="jobSearch" class="input" placeholder="Search job title, skill, locality...">
+        <label class="sr-only" for="jobTradeFilter">Filter by trade</label>
+        <select id="jobTradeFilter" class="select"><option value="">All Trades</option></select>
+        <label class="sr-only" for="jobCityFilter">Filter by city</label>
+        <select id="jobCityFilter" class="select"><option value="">All Cities</option></select>
+        <label class="sr-only" for="jobUrgencyFilter">Filter by timeline</label>
+        <select id="jobUrgencyFilter" class="select">
+          <option value="">Any Timeline</option>
+          <option value="Immediate">Immediate</option>
+          <option value="This Week">This Week</option>
+          <option value="Planned">Planned</option>
+        </select>
+      </div>
+
+      <div id="jobsList" class="grid-2"></div>
+    </div>
+  </main>
+
+  <!-- Apply with Portfolio Dialog -->
+  <dialog class="ks-dialog" id="applyDialog" aria-labelledby="applyDialogTitle">
+    <div class="dialog-head">
+      <h3 id="applyDialogTitle">Apply with Verified Portfolio Proof</h3>
+      <button type="button" class="btn btn-subtle btn-sm" id="closeApplyX">Close</button>
+    </div>
+    <form id="applyForm">
+      <div class="dialog-body" style="display:flex;flex-direction:column;gap:12px;">
+        <div id="applyJobSummary" style="padding:10px 12px;background:var(--bg-inset);border:1px solid var(--border);border-radius:var(--radius-xs);font-size:13px;"></div>
+        <div class="field">
+          <label class="field-label" for="applyRate">Your Proposed Rate / Estimate</label>
+          <input class="input" id="applyRate" required>
+        </div>
+        <div class="field">
+          <label class="field-label" for="applyProject">Attach Portfolio Project as Proof of Skill</label>
+          <select class="select" id="applyProject"></select>
+        </div>
+        <div class="field">
+          <label class="field-label" for="applyNote">Short Note for Client / Contractor</label>
+          <textarea class="textarea" id="applyNote" required placeholder="Mention relevant experience, team availability, and earliest site visit time..."></textarea>
+        </div>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" class="btn btn-outline btn-sm" id="cancelApplyBtn">Cancel</button>
+        <button type="submit" class="btn btn-primary btn-sm">Submit Application</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module">
+    import { renderHeader, renderFooter, showToast, escapeHtml } from './js/components.js';
+    import { TRADE_CATEGORIES } from './js/data.js';
+    import { loadState, getActiveWorkerId, setActiveWorkerId, getWorkerById, computeSkillMatch, applyToJob } from './js/store.js';
+
+    renderHeader('jobs');
+    renderFooter();
+
+    const personaSelect = document.getElementById('workerPersonaSelect');
+    const jobSearch = document.getElementById('jobSearch');
+    const jobTrade = document.getElementById('jobTradeFilter');
+    const jobCity = document.getElementById('jobCityFilter');
+    const jobUrgency = document.getElementById('jobUrgencyFilter');
+    const applyDialog = document.getElementById('applyDialog');
+    const urlJobId = new URLSearchParams(window.location.search).get('job') || '';
+    let selectedJobId = null;
+
+    TRADE_CATEGORIES.forEach((tr) => {
+      const opt = document.createElement('option');
+      opt.value = tr.id;
+      opt.textContent = tr.label;
+      jobTrade.appendChild(opt);
+    });
+
+    function hydrateSelectors() {
+      const state = loadState();
+      const activeId = getActiveWorkerId();
+      personaSelect.innerHTML = state.workers
+        .map((w) => `<option value="${escapeHtml(w.id)}" ${w.id === activeId ? 'selected' : ''}>${escapeHtml(w.name)} (${escapeHtml(w.trade)} • ${escapeHtml(w.city)})</option>`)
+        .join('');
+
+      const cities = [...new Set(state.jobs.map((j) => j.city))];
+      jobCity.innerHTML = '<option value="">All Cities</option>' + cities.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+    }
+
+    function renderJobs() {
+      const state = loadState();
+      const activeWorker = getWorkerById(getActiveWorkerId());
+      document.getElementById('activeWorkerName').textContent = `${activeWorker.name} (${activeWorker.id})`;
+      document.getElementById('activeWorkerMeta').textContent = `${activeWorker.trade} • ${activeWorker.locality}, ${activeWorker.city} • Rate ₹${activeWorker.dailyRate}/day`;
+
+      const q = jobSearch.value.trim().toLowerCase();
+      const filtered = state.jobs
+        .filter((j) => {
+          if (jobTrade.value && j.trade !== jobTrade.value) return false;
+          if (jobCity.value && j.city !== jobCity.value) return false;
+          if (jobUrgency.value && j.urgency !== jobUrgency.value) return false;
+          if (q) {
+            const hay = [j.title, j.trade, j.city, j.locality, j.description, ...(j.requiredSkills || [])].join(' ').toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        })
+        .map((j) => ({ job: j, match: computeSkillMatch(activeWorker, j) }))
+        .sort((a, b) => b.match.score - a.match.score);
+
+      const listEl = document.getElementById('jobsList');
+      listEl.innerHTML = '';
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<div class="card" style="padding:28px;grid-column:1/-1;text-align:center;">No open opportunities match your current filters.</div>';
+        return;
+      }
+
+      filtered.forEach(({ job, match }) => {
+        const existingApp = (job.applications || []).find((a) => a.workerId === activeWorker.id);
+        const card = document.createElement('article');
+        const isHighlighted = urlJobId && job.id === urlJobId;
+        card.id = `job-${job.id}`;
+        card.className = 'card job-card';
+        if (isHighlighted) {
+          card.style.borderColor = 'var(--accent)';
+          card.style.boxShadow = '0 0 0 2px var(--accent-soft), var(--shadow-md)';
+        }
+        card.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <span class="badge badge-accent">${escapeHtml(job.trade)}</span>
+              <span class="badge ${job.urgency === 'Immediate' ? 'badge-amber' : 'badge-neutral'}">${escapeHtml(job.urgency)}</span>
+              <span class="badge badge-neutral">${escapeHtml(job.status)}</span>
+            </div>
+            <span class="badge ${match.score >= 75 ? 'badge-verified' : 'badge-navy'}">${match.score}% Skill Match</span>
+          </div>
+
+          <h2 style="margin:0;font-size:17px;font-weight:800;">${escapeHtml(job.title)}</h2>
+          <div style="font-size:13px;color:var(--text-muted);">
+            <strong>${escapeHtml(job.locality)}, ${escapeHtml(job.city)}</strong> • ${escapeHtml(job.workType)} • Duration: ${escapeHtml(job.duration)}
+          </div>
+          <p style="margin:0;font-size:13.5px;color:var(--text-secondary);">${escapeHtml(job.description)}</p>
+
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            ${(job.requiredSkills || []).map((s) => `<span class="skill-chip">${escapeHtml(s)}</span>`).join('')}
+          </div>
+
+          ${
+            match.reasons.length
+              ? `<div style="font-size:12px;color:var(--verified);font-weight:600;">✓ ${escapeHtml(match.reasons.join(' • '))}</div>`
+              : ''
+          }
+
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:12px;border-top:1px solid var(--border);margin-top:auto;flex-wrap:wrap;">
+            <div>
+              <strong style="font-size:15px;color:var(--navy);">₹${job.budgetMin.toLocaleString('en-IN')} – ₹${job.budgetMax.toLocaleString('en-IN')} / ${escapeHtml(job.budgetUnit)}</strong>
+              <div style="font-size:11.5px;color:var(--text-muted);">${escapeHtml(job.materialSupply)} • Posted by ${escapeHtml(job.postedBy)}</div>
+            </div>
+            <div>
+              ${
+                existingApp
+                  ? `<span class="badge badge-verified">✓ Applied (${escapeHtml(existingApp.status)})</span>`
+                  : `<button type="button" class="btn btn-primary btn-sm apply-btn" data-job="${escapeHtml(job.id)}">Apply with Portfolio</button>`
+              }
+            </div>
+          </div>
+        `;
+        const applyBtn = card.querySelector('.apply-btn');
+        if (applyBtn) {
+          applyBtn.addEventListener('click', () => openApplyModal(job, activeWorker));
+        }
+        listEl.appendChild(card);
+      });
+    }
+
+    function openApplyModal(job, worker) {
+      selectedJobId = job.id;
+      document.getElementById('applyJobSummary').innerHTML = `
+        <strong>${escapeHtml(job.title)}</strong><br>
+        <span>Applying as: <strong>${escapeHtml(worker.name)}</strong> (${escapeHtml(worker.id)}) • ${escapeHtml(job.locality)}, ${escapeHtml(job.city)}</span>
+      `;
+      document.getElementById('applyRate').value =
+        job.budgetUnit === 'day' ? `₹${worker.dailyRate}/day` : `₹${job.budgetMin.toLocaleString('en-IN')} labour estimate`;
+
+      const projSelect = document.getElementById('applyProject');
+      const projects = worker.portfolio || [];
+      projSelect.innerHTML = projects.length
+        ? projects.map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.title)} (${escapeHtml(p.location)})</option>`).join('')
+        : '<option value="">Profile Skills Summary (No photos uploaded yet)</option>';
+      document.getElementById('applyNote').value = `I have ${worker.experienceYears} years of experience in ${worker.trade} near ${worker.locality} and can inspect the site this week.`;
+      applyDialog.showModal();
+    }
+
+    document.getElementById('applyForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const worker = getWorkerById(getActiveWorkerId());
+      applyToJob(selectedJobId, worker.id, {
+        proposedRate: document.getElementById('applyRate').value.trim(),
+        attachedProjectId: document.getElementById('applyProject').value,
+        note: document.getElementById('applyNote').value.trim()
+      });
+      applyDialog.close();
+      showToast('Application submitted! Track status in Worker Dashboard.');
+      renderJobs();
+    });
+
+    personaSelect.addEventListener('change', () => {
+      setActiveWorkerId(personaSelect.value);
+      renderJobs();
+    });
+    [jobSearch, jobTrade, jobCity, jobUrgency].forEach((el) => {
+      el.addEventListener('input', renderJobs);
+      el.addEventListener('change', renderJobs);
+    });
+    document.getElementById('closeApplyX').addEventListener('click', () => applyDialog.close());
+    document.getElementById('cancelApplyBtn').addEventListener('click', () => applyDialog.close());
+
+    hydrateSelectors();
+    renderJobs();
+    if (urlJobId) {
+      const targetEl = document.getElementById(`job-${urlJobId}`);
+      if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+:root {
+  /* Palette — Warm Sandstone, Terracotta Brick & Blueprint Indigo */
+  --bg-page: #f7f4ee;
+  --bg-surface: #ffffff;
+  --bg-subtle: #efeae0;
+  --bg-inset: #f2eee6;
+  --bg-dark: #182128;
+  --bg-dark-elevated: #222e37;
+
+  --text-primary: #1b232a;
+  --text-secondary: #414b55;
+  --text-muted: #525b64;
+  --text-on-dark: #f7f4ee;
+
+  --accent: #b84a1a;
+  --accent-hover: #963810;
+  --accent-soft: #fdf0ea;
+  --accent-border: #e8c3b2;
+
+  --navy: #1d3557;
+  --navy-soft: #eaf0f6;
+
+  --verified: #157347;
+  --verified-soft: #e7f5ee;
+  --verified-border: #b6dfc9;
+
+  --amber: #9a4405;
+  --amber-soft: #fef5e7;
+  --amber-border: #f3d49b;
+
+  --danger: #b91c1c;
+  --danger-soft: #fef2f2;
+
+  --border: #dfd8cc;
+  --border-strong: #c8bfb0;
+
+  /* Typography */
+  --font-sans: 'Plus Jakarta Sans', 'Noto Sans Devanagari', 'Nirmala UI', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Radii & Shadows */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+
+  --shadow-xs: 0 2px 4px rgba(27, 35, 42, 0.05);
+  --shadow-sm: 0 4px 14px rgba(27, 35, 42, 0.08);
+  --shadow-md: 0 12px 28px rgba(27, 35, 42, 0.11), 0 2px 6px rgba(27, 35, 42, 0.05);
+  --shadow-lg: 0 22px 48px rgba(27, 35, 42, 0.16), 0 4px 12px rgba(27, 35, 42, 0.08);
+  --shadow-accent: 0 10px 24px rgba(184, 74, 26, 0.24);
+  --shadow-navy: 0 10px 24px rgba(29, 53, 87, 0.22);
+
+  /* Layout */
+  --container-max: 1240px;
+  --header-height: 68px;
+}

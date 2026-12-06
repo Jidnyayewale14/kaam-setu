@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Login &amp; Registration — KAAM-SETU</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/main.css">
+  <style>
+    .auth-layout {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 24px;
+      margin-top: 24px;
+      align-items: start;
+    }
+    .tab-row {
+      display: flex;
+      gap: 6px;
+      background: var(--bg-inset);
+      padding: 4px;
+      border-radius: var(--radius-xs);
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      flex: 1;
+      border: 0;
+      background: transparent;
+      padding: 8px 12px;
+      font-weight: 700;
+      font-size: 13.5px;
+      border-radius: 5px;
+      cursor: pointer;
+      color: var(--text-secondary);
+    }
+    .tab-btn.active {
+      background: #fff;
+      color: var(--accent);
+      box-shadow: var(--shadow-xs);
+    }
+    @media (max-width: 880px) {
+      .auth-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="page-header">
+      <div class="container">
+        <div class="breadcrumb"><a href="index.html">Home</a> <span>/</span> <span>Customer Authentication</span></div>
+        <h1 class="page-title">Customer &amp; Contractor Account Portal</h1>
+        <p class="page-subtitle">Sign in or register to book worker appointments, manage site visits, and maintain verified hiring records in the KAAM-SETU Customer Database.</p>
+      </div>
+    </section>
+
+    <div class="container auth-layout">
+      <!-- Auth Box -->
+      <section class="card hero-enter" style="padding:24px;">
+        <div id="activeSessionPanel" style="display:none;margin-bottom:18px;padding:16px;background:var(--verified-soft);border:1px solid var(--verified-border);border-radius:10px;">
+          <strong style="color:var(--verified);display:block;margin-bottom:4px;">✓ Signed In to Customer Account</strong>
+          <div id="sessionDetails" style="font-size:13.5px;margin-bottom:12px;"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a href="my-bookings.html" class="btn btn-primary btn-sm">View My Bookings</a>
+            <a href="discover.html" class="btn btn-outline btn-sm">Find &amp; Book Workers</a>
+            <a href="customer-dashboard.html" class="btn btn-navy btn-sm">Customer Dashboard</a>
+            <button type="button" class="btn btn-subtle btn-sm" id="logoutBtn">Logout</button>
+          </div>
+        </div>
+
+        <div class="tab-row" role="tablist" aria-label="Customer authentication options">
+          <button type="button" class="tab-btn active" id="tabLoginBtn" role="tab" aria-selected="true" aria-controls="loginForm">Customer Sign In</button>
+          <button type="button" class="tab-btn" id="tabRegBtn" role="tab" aria-selected="false" aria-controls="registerForm">Create Customer Account</button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="loginForm" role="tabpanel" aria-labelledby="tabLoginBtn" style="display:flex;flex-direction:column;gap:14px;">
+          <div class="field">
+            <label class="field-label" for="loginIdentifier">Registered Email or Mobile Number</label>
+            <input class="input" id="loginIdentifier" required placeholder="e.g. ananya.chitale@kaamsetu-client.in">
+          </div>
+          <div class="field">
+            <label class="field-label" for="loginPassword">Password</label>
+            <input class="input" type="password" id="loginPassword" required placeholder="Enter password (demo: kaamsetu123)">
+          </div>
+          <div id="loginError" role="alert" style="display:none;color:var(--danger);font-size:13px;font-weight:600;"></div>
+          <button type="submit" class="btn btn-primary">Sign In &amp; Continue</button>
+
+          <div style="padding-top:12px;border-top:1px solid var(--border);">
+            <div style="font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:8px;">QUICK DEMO SIGN-IN (REGISTERED CUSTOMERS):</div>
+            <div id="demoCustomerChips" style="display:flex;flex-wrap:wrap;gap:7px;"></div>
+          </div>
+        </form>
+
+        <!-- Register Form -->
+        <form id="registerForm" role="tabpanel" aria-labelledby="tabRegBtn" style="display:none;flex-direction:column;gap:13px;">
+          <div class="grid-2">
+            <div class="field">
+              <label class="field-label" for="regName">Full Name</label>
+              <input class="input" id="regName" required placeholder="e.g. Neha Deshpande">
+            </div>
+            <div class="field">
+              <label class="field-label" for="regType">Account Type</label>
+              <select class="select" id="regType">
+                <option>Homeowner</option>
+                <option>Civil Contractor</option>
+                <option>Interior Designer / Architect</option>
+                <option>Housing Society Secretary</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label class="field-label" for="regEmail">Email Address</label>
+              <input class="input" type="email" id="regEmail" required placeholder="name@example.in">
+            </div>
+            <div class="field">
+              <label class="field-label" for="regPhone">Mobile / WhatsApp</label>
+              <input class="input" id="regPhone" required placeholder="+91 98220 XXXXX">
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label class="field-label" for="regCity">City</label>
+              <select class="select" id="regCity">
+                <option>Pune</option>
+                <option>Mumbai</option>
+                <option>Nagpur</option>
+                <option>Jaipur</option>
+                <option>Surat</option>
+                <option>Bengaluru</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="regLocality">Locality</label>
+              <input class="input" id="regLocality" required placeholder="e.g. Kothrud">
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="regPassword">Create Password (min 8 chars)</label>
+            <input class="input" type="password" id="regPassword" minlength="8" required placeholder="Create a secure password (8+ chars)">
+          </div>
+          <div id="regError" role="alert" style="display:none;color:var(--danger);font-size:13px;font-weight:600;"></div>
+          <button type="submit" class="btn btn-navy">Register Customer Account</button>
+        </form>
+      </section>
+
+      <!-- Live Registered Customer Database Preview -->
+      <aside class="card hero-enter" style="padding:22px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <h2 style="margin:0;font-size:17px;">Registered Customer Database</h2>
+          <span class="badge badge-navy" id="custCountBadge">0 Customers</span>
+        </div>
+        <p style="margin:0 0 14px;font-size:13px;color:var(--text-secondary);">
+          Every homeowner, architect, and contractor booking workers through KAAM-SETU maintains a verified profile to protect workers from fake bookings.
+        </p>
+        <div id="customerDbList" style="display:flex;flex-direction:column;gap:9px;max-height:420px;overflow-y:auto;"></div>
+        <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:12.5px;color:var(--text-muted);">Are you a skilled worker?</span>
+          <a href="create-profile.html" class="btn btn-outline btn-sm">Register Worker ID →</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script type="module">
+    import { renderHeader, renderFooter, showToast, escapeHtml } from './js/components.js';
+    import { loadState, getCustomerSession, registerCustomer, loginCustomer, logoutCustomer, sanitizeRedirectUrl } from './js/store.js';
+
+    renderHeader('customer-dashboard');
+    renderFooter();
+
+    const params = new URLSearchParams(window.location.search);
+    const nextUrl = sanitizeRedirectUrl(params.get('next'), '');
+    const bookId = params.get('book');
+
+    const tabLoginBtn = document.getElementById('tabLoginBtn');
+    const tabRegBtn = document.getElementById('tabRegBtn');
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+
+    tabLoginBtn.addEventListener('click', () => {
+      tabLoginBtn.classList.add('active');
+      tabLoginBtn.setAttribute('aria-selected', 'true');
+      tabRegBtn.classList.remove('active');
+      tabRegBtn.setAttribute('aria-selected', 'false');
+      loginForm.style.display = 'flex';
+      registerForm.style.display = 'none';
+    });
+
+    tabRegBtn.addEventListener('click', () => {
+      tabRegBtn.classList.add('active');
+      tabRegBtn.setAttribute('aria-selected', 'true');
+      tabLoginBtn.classList.remove('active');
+      tabLoginBtn.setAttribute('aria-selected', 'false');
+      registerForm.style.display = 'flex';
+      loginForm.style.display = 'none';
+    });
+
+    function redirectAfterAuth() {
+      if (bookId) {
+        window.location.href = `worker-profile.html?id=${encodeURIComponent(bookId)}&openBook=1`;
+      } else if (nextUrl) {
+        window.location.href = nextUrl;
+      } else {
+        window.location.href = 'my-bookings.html';
+      }
+    }
+
+    function renderSessionAndDb() {
+      const state = loadState();
+      const session = getCustomerSession();
+      const panel = document.getElementById('activeSessionPanel');
+      if (session?.customer) {
+        const c = session.customer;
+        panel.style.display = 'block';
+        document.getElementById('sessionDetails').innerHTML = `
+          <strong>${escapeHtml(c.name)}</strong> (<span class="mono">${escapeHtml(c.id)}</span>) • ${escapeHtml(c.accountType)}<br>
+          ${escapeHtml(c.locality)}, ${escapeHtml(c.city)} • ${escapeHtml(c.email)}
+        `;
+      } else {
+        panel.style.display = 'none';
+      }
+
+      const customers = state.customers || [];
+      document.getElementById('custCountBadge').textContent = `${customers.length} Verified Accounts`;
+      document.getElementById('customerDbList').innerHTML = customers
+        .map(
+          (c) => `<div style="padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:#fcfaf7;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <strong>${escapeHtml(c.name)}</strong>
+              <span class="mono" style="font-size:11px;color:var(--navy);font-weight:700;">${escapeHtml(c.id)}</span>
+            </div>
+            <div style="font-size:12px;color:var(--text-secondary);">${escapeHtml(c.accountType)} • ${escapeHtml(c.locality)}, ${escapeHtml(c.city)}</div>
+            <div style="font-size:11.5px;color:var(--text-muted);margin-top:3px;">Joined ${escapeHtml(c.joinedAt)} • ${c.bookingsCount || 0} appointment(s)</div>
+          </div>`
+        )
+        .join('');
+
+      const demoWrap = document.getElementById('demoCustomerChips');
+      demoWrap.innerHTML = '';
+      customers.slice(0, 3).forEach((c) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn btn-subtle btn-sm';
+        btn.textContent = `${c.name} (${c.city})`;
+        btn.addEventListener('click', async () => {
+          const res = await loginCustomer(c.id, 'kaamsetu123');
+          if (res.ok) {
+            showToast(`Signed in as ${res.customer.name}`);
+            setTimeout(redirectAfterAuth, 500);
+          }
+        });
+        demoWrap.appendChild(btn);
+      });
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      logoutCustomer();
+      showToast('Signed out.');
+      renderSessionAndDb();
+    });
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById('loginError');
+      errBox.style.display = 'none';
+      const res = await loginCustomer(
+        document.getElementById('loginIdentifier').value.trim(),
+        document.getElementById('loginPassword').value
+      );
+      if (!res.ok) {
+        errBox.textContent = res.error;
+        errBox.style.display = 'block';
+        return;
+      }
+      showToast(`Welcome back, ${res.customer.name}!`);
+      setTimeout(redirectAfterAuth, 550);
+    });
+
+    registerForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById('regError');
+      errBox.style.display = 'none';
+      const res = await registerCustomer({
+        name: document.getElementById('regName').value.trim(),
+        accountType: document.getElementById('regType').value,
+        email: document.getElementById('regEmail').value.trim(),
+        phone: document.getElementById('regPhone').value.trim(),
+        city: document.getElementById('regCity').value,
+        locality: document.getElementById('regLocality').value.trim(),
+        password: document.getElementById('regPassword').value
+      });
+      if (!res.ok) {
+        errBox.textContent = res.error;
+        errBox.style.display = 'block';
+        return;
+      }
+      showToast(`Account ${res.customer.id} registered & saved to Customer Database!`);
+      setTimeout(redirectAfterAuth, 650);
+    });
+
+    renderSessionAndDb();
+  </script>
+</body>
+</html>

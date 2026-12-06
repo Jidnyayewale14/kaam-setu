@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Worker Digital Profile — KAAM-SETU</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/main.css">
+  <style>
+    .profile-layout {
+      display: grid;
+      grid-template-columns: 1fr 330px;
+      gap: 24px;
+      align-items: start;
+      margin-top: 24px;
+    }
+    .profile-banner {
+      padding: 24px;
+      display: flex;
+      gap: 20px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+    .profile-photo {
+      width: 112px;
+      height: 112px;
+      border-radius: var(--radius-md);
+      object-fit: cover;
+      border: 2px solid var(--border);
+      flex-shrink: 0;
+    }
+    .profile-section {
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+    .profile-section h2 {
+      margin: 0 0 14px;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .portfolio-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      background: #fcfaf7;
+      margin-bottom: 16px;
+    }
+    .portfolio-item:last-child {
+      margin-bottom: 0;
+    }
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    .history-table th,
+    .history-table td {
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    .history-table th {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+    .rating-bar-row {
+      display: grid;
+      grid-template-columns: 130px 1fr 40px;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+    .rating-track {
+      height: 8px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .rating-fill {
+      height: 100%;
+      background: var(--verified);
+      border-radius: 999px;
+    }
+    @media (max-width: 960px) {
+      .profile-layout {
+        grid-template-columns: 1fr;
+      }
+      .profile-layout > aside {
+        position: static !important;
+        order: -1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="page-header">
+      <div class="container">
+        <div class="breadcrumb">
+          <a href="index.html">Home</a> <span>/</span>
+          <a href="discover.html">Discover Workers</a> <span>/</span>
+          <span id="crumbId">Profile</span>
+        </div>
+        <div id="profileHeaderCard" class="card profile-banner"></div>
+      </div>
+    </section>
+
+    <div class="container profile-layout">
+      <div>
+        <!-- About & Capabilities -->
+        <section class="card profile-section">
+          <h2>Professional Overview &amp; Practical Capabilities</h2>
+          <p id="workerBio" style="margin:0 0 16px;color:var(--text-secondary);"></p>
+          <div class="grid-2">
+            <div>
+              <strong style="font-size:13px;display:block;margin-bottom:8px;">Core Skills &amp; Specialisations</strong>
+              <div id="workerSkills" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+            </div>
+            <div>
+              <strong style="font-size:13px;display:block;margin-bottom:8px;">Tools &amp; Equipment Owned</strong>
+              <div id="workerTools" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Profile Notifications & Booked Slots -->
+        <section class="card profile-section" id="profileNotifications">
+          <h2>
+            <span>Profile Notifications &amp; Booked Slots</span>
+            <a href="notifications.html" class="btn btn-subtle btn-sm">All Notifications</a>
+          </h2>
+          <div id="workerProfileNotifList" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </section>
+
+        <!-- Portfolio & Before/After Showcase -->
+        <section class="card profile-section" id="portfolio">
+          <h2>
+            <span>Work Portfolio &amp; Project Evidence</span>
+            <span class="badge badge-navy" id="portfolioCountBadge">0 Projects</span>
+          </h2>
+          <div id="portfolioList"></div>
+        </section>
+
+        <!-- Verified Work History Ledger -->
+        <section class="card profile-section">
+          <h2>
+            <span>Digital Work History &amp; Completed Jobs</span>
+            <span class="badge badge-verified" id="historyCountBadge">Verified Record</span>
+          </h2>
+          <div style="overflow-x:auto;">
+            <table class="history-table">
+              <thead>
+                <tr>
+                  <th>Period</th>
+                  <th>Project / Scope</th>
+                  <th>Client / Contractor</th>
+                  <th>Role</th>
+                  <th>Verification</th>
+                </tr>
+              </thead>
+              <tbody id="workHistoryBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Customer Feedback & Ratings -->
+        <section class="card profile-section">
+          <h2>
+            <span>Customer Ratings &amp; Verified Feedback</span>
+            <span id="overallRatingPill" class="badge badge-verified">★ 4.9</span>
+          </h2>
+          <div id="criteriaBars" style="margin-bottom:18px;"></div>
+          <div id="reviewsList"></div>
+        </section>
+      </div>
+
+      <!-- Sticky Sidebar: Contact, QR Card & Verification Seals -->
+      <aside style="display:flex;flex-direction:column;gap:18px;position:sticky;top:86px;">
+        <div class="card" style="padding:18px;">
+          <h3 style="margin:0 0 12px;font-size:16px;">Hire or Request Estimate</h3>
+          <div id="rateBox" style="padding:12px;background:var(--bg-inset);border:1px solid var(--border);border-radius:var(--radius-xs);margin-bottom:14px;"></div>
+          <div style="display:flex;flex-direction:column;gap:9px;">
+            <button type="button" class="btn btn-primary" id="bookAppointmentBtn">Book Appointment / Site Visit</button>
+            <button type="button" class="btn btn-navy" id="openEnquiryBtn">Send Direct Hiring Enquiry</button>
+            <button type="button" class="btn btn-outline" id="shortlistProfileBtn">☆ Shortlist Worker</button>
+            <a id="callBtn" class="btn btn-subtle" href="#">Call / WhatsApp Contact</a>
+          </div>
+        </div>
+
+        <div class="card" style="padding:18px;text-align:center;">
+          <span class="badge badge-navy" style="margin-bottom:8px;">QR Digital Worker Identity</span>
+          <div id="profileQrContainer" style="display:inline-block;padding:8px;border:1px solid var(--border);border-radius:8px;background:#fff;margin:6px auto 10px;"></div>
+          <div class="mono" id="qrWorkerIdText" style="font-weight:700;font-size:13px;color:var(--navy);margin-bottom:4px;"></div>
+          <p style="margin:0 0 12px;font-size:12px;color:var(--text-muted);">
+            Scan with any phone camera to open this verified portfolio &amp; work history.
+          </p>
+          <div style="display:flex;gap:8px;justify-content:center;">
+            <a id="openIdCardLink" href="id-card.html" class="btn btn-navy btn-sm">Printable ID Card</a>
+            <button type="button" class="btn btn-outline btn-sm" id="copyProfileUrlBtn">Copy Link</button>
+          </div>
+        </div>
+
+        <div class="card" style="padding:18px;">
+          <h3 style="margin:0 0 10px;font-size:15px;">Trust &amp; Safety Checks</h3>
+          <div id="trustChecklist" style="display:flex;flex-direction:column;gap:8px;font-size:13px;"></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Direct Hiring Enquiry Modal -->
+  <dialog class="ks-dialog" id="enquiryDialog" aria-labelledby="enquiryDialogTitle">
+    <div class="dialog-head">
+      <h3 id="enquiryDialogTitle">Send Direct Hiring Enquiry</h3>
+      <button type="button" class="btn btn-subtle btn-sm" id="closeEnqX">Close</button>
+    </div>
+    <form id="enquiryForm">
+      <div class="dialog-body" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="field">
+          <label class="field-label" for="enqName">Your Name / Organisation</label>
+          <input class="input" id="enqName" required placeholder="e.g. Rajeshwari Kulkarni">
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label class="field-label" for="enqPhone">Mobile / WhatsApp</label>
+            <input class="input" id="enqPhone" required placeholder="+91 98220 XXXXX">
+          </div>
+          <div class="field">
+            <label class="field-label" for="enqLocation">Site Locality &amp; City</label>
+            <input class="input" id="enqLocation" required placeholder="e.g. Karve Nagar, Pune">
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-label" for="enqDate">Preferred Start Window</label>
+          <select class="select" id="enqDate">
+            <option>Immediate (Within 48 hours)</option>
+            <option>This Week</option>
+            <option>Next 2 Weeks</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-label" for="enqScope">Work Requirement &amp; Site Details</label>
+          <textarea class="textarea" id="enqScope" required placeholder="Describe approximate area, materials status, and what needs to be done..."></textarea>
+        </div>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" class="btn btn-outline btn-sm" id="cancelEnqBtn">Cancel</button>
+        <button type="submit" class="btn btn-primary btn-sm">Send Enquiry Directly</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module">
+    import { renderHeader, renderFooter, availabilityBadge, createBeforeAfterElement, openBookingModal, showToast, escapeHtml } from './js/components.js';
+    import { getWorkerById, isShortlisted, toggleShortlist, sendEnquiry, loadState } from './js/store.js';
+    import { renderQrSvg } from './js/qr.js';
+
+    renderHeader('discover');
+    renderFooter();
+
+    const params = new URLSearchParams(window.location.search);
+    const requestedId = params.get('id');
+    const worker = requestedId
+      ? getWorkerById(requestedId, { fallback: false })
+      : getWorkerById('', { fallback: true });
+    if (!worker) {
+      document.getElementById('crumbId').textContent = 'Worker Not Found';
+      document.getElementById('profileHeaderCard').innerHTML = `
+        <div style="width:100%;">
+          <h1 style="margin:0 0 8px;font-size:24px;">Worker Profile Not Found</h1>
+          <p style="margin:0 0 14px;color:var(--text-secondary);">No worker profile matched ID <span class="mono">${escapeHtml(requestedId)}</span>. Please verify the ID or browse all verified workers.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a href="discover.html" class="btn btn-primary btn-sm">Browse Verified Workers</a>
+            <a href="verify.html" class="btn btn-outline btn-sm">Verify Worker ID</a>
+          </div>
+        </div>`;
+      document.querySelector('.profile-layout').style.display = 'none';
+      throw new Error('Worker not found');
+    }
+    document.title = `${worker.name} (${worker.trade}) — KAAM-SETU Profile`;
+    document.getElementById('crumbId').textContent = `${worker.name} (${worker.id})`;
+
+    // Profile Header
+    document.getElementById('profileHeaderCard').innerHTML = `
+      <img class="profile-photo" src="${escapeHtml(worker.avatar)}" alt="${escapeHtml(worker.name)}">
+      <div style="flex:1;min-width:240px;">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px;">
+          <span class="worker-id-pill">${escapeHtml(worker.id)}</span>
+          ${availabilityBadge(worker.availability)}
+          ${worker.verification?.kyc ? '<span class="badge badge-navy">✓ Aadhaar KYC Verified</span>' : ''}
+          ${worker.verification?.skillTested ? '<span class="badge badge-verified">★ Skill-Tested Craftsperson</span>' : ''}
+        </div>
+        <h1 style="margin:0 0 4px;font-size:clamp(22px,2.8vw,28px);font-weight:800;">${escapeHtml(worker.name)}</h1>
+        <div style="font-size:15.5px;font-weight:700;color:var(--accent);margin-bottom:6px;">${escapeHtml(worker.trade)} — ${escapeHtml(worker.specialty)}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--text-secondary);">
+          <span><strong>Location:</strong> ${escapeHtml(worker.locality)}, ${escapeHtml(worker.city)} (${escapeHtml(worker.pincode)})</span>
+          <span><strong>Service Radius:</strong> ${worker.serviceRadiusKm} km</span>
+          <span><strong>Experience:</strong> ${worker.experienceYears} years</span>
+          <span><strong>Languages:</strong> ${escapeHtml((worker.languages || []).join(', '))}</span>
+        </div>
+      </div>
+    `;
+
+    // Overview
+    document.getElementById('workerBio').textContent = worker.bio;
+    document.getElementById('workerSkills').innerHTML = (worker.skills || [])
+      .map((s) => `<span class="skill-chip">${escapeHtml(s)}</span>`)
+      .join('');
+    document.getElementById('workerTools').innerHTML = (worker.toolsOwned || [])
+      .map((t) => `<span class="skill-chip">🔧 ${escapeHtml(t)}</span>`)
+      .join('');
+
+    // Portfolio
+    const portfolioList = document.getElementById('portfolioList');
+    document.getElementById('portfolioCountBadge').textContent = `${worker.portfolio?.length || 0} Verified Works`;
+    if (!worker.portfolio || worker.portfolio.length === 0) {
+      portfolioList.innerHTML = '<p style="color:var(--text-muted);margin:0;">No portfolio projects uploaded yet.</p>';
+    } else {
+      worker.portfolio.forEach((p) => {
+        const card = document.createElement('article');
+        card.className = 'portfolio-item';
+        card.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+            <div>
+              <span class="mono" style="font-size:11px;color:var(--text-muted);">${escapeHtml(p.id)} • ${escapeHtml(p.completedDate)} • ${escapeHtml(p.duration)}</span>
+              <h3 style="margin:2px 0 0;font-size:16px;font-weight:700;">${escapeHtml(p.title)}</h3>
+            </div>
+            ${p.verifiedByClient ? `<span class="badge badge-verified">✓ Verified by ${escapeHtml(p.verifierName)}</span>` : `<span class="badge badge-neutral">${escapeHtml(p.verifierName)}</span>`}
+          </div>
+          <div class="media-slot" style="margin-bottom:12px;"></div>
+          <p style="margin:0 0 8px;font-size:13.5px;color:var(--text-secondary);">${escapeHtml(p.description)}</p>
+          <div style="display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--text-muted);">
+            <span><strong>Site:</strong> ${escapeHtml(p.location)}</span>
+            <span><strong>Client:</strong> ${escapeHtml(p.clientType)}</span>
+            <span><strong>Materials:</strong> ${escapeHtml(p.materials)}</span>
+          </div>
+        `;
+        const slot = card.querySelector('.media-slot');
+        if (p.hasBeforeAfter && p.beforeImage) {
+          slot.appendChild(createBeforeAfterElement(p.beforeImage, p.afterImage, p.title));
+        } else {
+          slot.innerHTML = `<img src="${escapeHtml(p.afterImage)}" alt="${escapeHtml(p.title)}" style="width:100%;max-height:360px;object-fit:cover;border-radius:var(--radius-sm);border:1px solid var(--border);">`;
+        }
+        portfolioList.appendChild(card);
+      });
+    }
+
+    // Work History
+    document.getElementById('historyCountBadge').textContent = `${worker.completedJobsCount} Completed Jobs`;
+    const histBody = document.getElementById('workHistoryBody');
+    (worker.workHistory || []).forEach((h) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="mono" style="font-size:12px;">${escapeHtml(h.period)}</td>
+        <td><strong>${escapeHtml(h.project)}</strong></td>
+        <td>${escapeHtml(h.employer)}</td>
+        <td>${escapeHtml(h.role)}</td>
+        <td><span class="badge badge-verified">✓ ${escapeHtml(h.status)}</span></td>
+      `;
+      histBody.appendChild(tr);
+    });
+
+    // Ratings & Reviews
+    document.getElementById('overallRatingPill').textContent = `★ ${worker.rating} / 5.0`;
+    const crit = worker.criteriaRatings || { craftsmanship: 4.8, punctuality: 4.8, cleanliness: 4.7, fairPricing: 4.8 };
+    const criteriaMap = [
+      ['Craftsmanship', crit.craftsmanship],
+      ['Punctuality', crit.punctuality],
+      ['Site Cleanliness', crit.cleanliness],
+      ['Fair Pricing', crit.fairPricing]
+    ];
+    document.getElementById('criteriaBars').innerHTML = criteriaMap
+      .map(
+        ([label, val]) => `<div class="rating-bar-row">
+          <span>${label}</span>
+          <div class="rating-track"><div class="rating-fill" style="width:${(val / 5) * 100}%"></div></div>
+          <strong>${val}</strong>
+        </div>`
+      )
+      .join('');
+
+    const reviewsList = document.getElementById('reviewsList');
+    if (!worker.reviews || worker.reviews.length === 0) {
+      reviewsList.innerHTML = '<p style="color:var(--text-muted);margin:0;">Reviews will appear here after the first confirmed completed job.</p>';
+    } else {
+      reviewsList.innerHTML = worker.reviews
+        .map(
+          (r) => `<div style="padding:12px 0;border-top:1px solid var(--border);">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
+              <strong>${escapeHtml(r.author)} <span style="font-weight:500;color:var(--text-muted);font-size:12.5px;">• ${escapeHtml(r.role)}</span></strong>
+              <span class="badge badge-verified">★ ${r.rating} • Verified Job</span>
+            </div>
+            <p style="margin:0 0 4px;font-size:13.5px;color:var(--text-secondary);">${escapeHtml(r.comment)}</p>
+            <span style="font-size:11.5px;color:var(--text-muted);">${escapeHtml(r.date)}</span>
+          </div>`
+        )
+        .join('');
+    }
+
+    // Sidebar Controls
+    document.getElementById('rateBox').innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:baseline;">
+        <span style="font-size:12.5px;color:var(--text-muted);">Indicative Rate</span>
+        <strong style="font-size:20px;color:var(--text-primary);">₹${worker.dailyRate} <small style="font-weight:500;font-size:13px;">/ ${escapeHtml(worker.rateUnit)}</small></strong>
+      </div>
+      <div style="font-size:12px;color:var(--text-secondary);margin-top:4px;">
+        Work modes: ${escapeHtml((worker.workTypes || []).join(' • '))}
+      </div>
+    `;
+
+    document.getElementById('callBtn').href = `tel:${worker.phone.replace(/\s+/g, '')}`;
+    document.getElementById('callBtn').textContent = `Call ${worker.phone}`;
+
+    const slBtn = document.getElementById('shortlistProfileBtn');
+    const syncSl = () => {
+      slBtn.textContent = isShortlisted(worker.id) ? '★ Shortlisted in Dashboard' : '☆ Shortlist Worker';
+    };
+    syncSl();
+    slBtn.addEventListener('click', () => {
+      const added = toggleShortlist(worker.id);
+      syncSl();
+      showToast(added ? `${worker.name} saved to your Customer Dashboard shortlist.` : 'Removed from shortlist.');
+    });
+
+    // QR Code
+    const profileUrl = `${window.location.origin}/worker-profile.html?id=${worker.id}`;
+    document.getElementById('profileQrContainer').innerHTML = renderQrSvg(profileUrl, { size: 148 });
+    document.getElementById('qrWorkerIdText').textContent = worker.id;
+    document.getElementById('openIdCardLink').href = `id-card.html?id=${encodeURIComponent(worker.id)}`;
+    document.getElementById('copyProfileUrlBtn').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        showToast('Profile URL copied to clipboard!');
+      } catch {
+        showToast(`Worker ID: ${worker.id}`);
+      }
+    });
+
+    // Trust Checklist
+    const v = worker.verification || {};
+    const checks = [
+      ['Identity KYC (Aadhaar / Phone)', v.kyc],
+      [`e-Shram / License (${v.eShramMasked || 'Verified'})`, v.eShramLinked],
+      ['Practical Skill Assessment', v.skillTested],
+      ['Contractor / Architect Endorsed', v.contractorEndorsed],
+      ['PPE & Site Safety Compliant', v.safetyPpe]
+    ];
+    document.getElementById('trustChecklist').innerHTML = checks
+      .map(
+        ([lbl, ok]) => `<div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="color:var(--text-secondary);">${escapeHtml(lbl)}</span>
+          <span class="badge ${ok ? 'badge-verified' : 'badge-neutral'}">${ok ? '✓ Verified' : 'Pending'}</span>
+        </div>`
+      )
+      .join('');
+
+    // Enquiry & Appointment Booking
+    function renderProfileNotifications() {
+      const st = loadState();
+      const notifs = (st.notifications || []).filter((n) => n.workerId === worker.id);
+      const apts = (st.appointments || []).filter((a) => a.workerId === worker.id);
+      const box = document.getElementById('workerProfileNotifList');
+      if (!notifs.length && !apts.length) {
+        box.innerHTML = '<p style="margin:0;font-size:13.5px;color:var(--text-muted);">No slot bookings or notifications yet for this profile. Click <strong>Book Appointment / Site Visit</strong> to schedule a slot.</p>';
+        return;
+      }
+      box.innerHTML = [
+        ...apts.map(
+          (a) => `<div style="padding:10px 12px;border:1px solid var(--verified-border);background:var(--verified-soft);border-radius:8px;font-size:13px;">
+            <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <strong>📅 Booked Slot: ${escapeHtml(a.date)} (${escapeHtml(a.timeSlot)})</strong>
+              <span class="badge badge-verified">${escapeHtml(a.status)}</span>
+            </div>
+            <div style="color:var(--text-secondary);margin-top:3px;">Customer: <strong>${escapeHtml(a.customerName)}</strong> • ${escapeHtml(a.serviceType)} • ${escapeHtml(a.siteAddress)}</div>
+          </div>`
+        ),
+        ...notifs.slice(0, 4).map(
+          (n) => `<div style="padding:9px 12px;border-left:3px solid var(--accent);background:var(--bg-inset);border-radius:4px;font-size:13px;">
+            <div><strong>${escapeHtml(n.title || 'Profile Alert')}:</strong> ${escapeHtml(n.text)}</div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">${escapeHtml(n.time)}</div>
+          </div>`
+        )
+      ].join('');
+    }
+    renderProfileNotifications();
+    window.addEventListener('kaamsetu:booking-created', renderProfileNotifications);
+
+    document.getElementById('bookAppointmentBtn').addEventListener('click', () => openBookingModal(worker));
+    if (params.get('openBook') === '1') {
+      setTimeout(() => openBookingModal(worker), 200);
+    }
+
+    const enqDialog = document.getElementById('enquiryDialog');
+    document.getElementById('openEnquiryBtn').addEventListener('click', () => enqDialog.showModal());
+    document.getElementById('closeEnqX').addEventListener('click', () => enqDialog.close());
+    document.getElementById('cancelEnqBtn').addEventListener('click', () => enqDialog.close());
+    document.getElementById('enquiryForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      sendEnquiry(worker.id, {
+        customerName: document.getElementById('enqName').value.trim(),
+        phone: document.getElementById('enqPhone').value.trim(),
+        location: document.getElementById('enqLocation').value.trim(),
+        preferredDate: document.getElementById('enqDate').value,
+        scope: document.getElementById('enqScope').value.trim()
+      });
+      enqDialog.close();
+      e.target.reset();
+      showToast(`Enquiry sent to ${worker.name}! View status in Worker Dashboard.`);
+    });
+  </script>
+</body>
+</html>

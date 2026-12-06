@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Worker Dashboard — KAAM-SETU</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/main.css">
+  <style>
+    .dash-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 22px;
+      margin-top: 22px;
+      align-items: start;
+    }
+    .dash-card {
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-top: 20px;
+    }
+    .kpi-box {
+      padding: 15px 16px;
+    }
+    .kpi-box strong {
+      display: block;
+      font-size: 22px;
+      font-weight: 800;
+    }
+    .kpi-box span {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    @media (max-width: 920px) {
+      .dash-grid {
+        grid-template-columns: 1fr;
+      }
+      .kpi-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="page-header">
+      <div class="container" style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;">
+        <div>
+          <div class="breadcrumb"><a href="index.html">Home</a> <span>/</span> <span>Worker Dashboard</span></div>
+          <h1 class="page-title">Worker Profile &amp; Portfolio Dashboard</h1>
+          <p class="page-subtitle">Update your availability, upload new Before &amp; After work proof, and track direct client enquiries and job applications.</p>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <label for="dashWorkerSelect" style="font-size:13px;font-weight:600;color:var(--text-secondary);">Active Worker:</label>
+          <select id="dashWorkerSelect" class="select" style="width:auto;"></select>
+          <a id="viewPublicProfileBtn" href="worker-profile.html" class="btn btn-outline btn-sm">Public Profile</a>
+          <a id="printCardBtn" href="id-card.html" class="btn btn-navy btn-sm">QR ID Card</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="container">
+      <div class="kpi-strip" id="workerKpis"></div>
+
+      <div class="dash-grid">
+        <div>
+          <!-- Availability & Quick Profile Settings -->
+          <section class="card dash-card">
+            <h2 style="margin:0 0 12px;font-size:17px;">Availability &amp; Daily Rate Control</h2>
+            <div class="grid-3">
+              <div class="field">
+                <label class="field-label" for="editAvail">Current Status</label>
+                <select class="select" id="editAvail">
+                  <option>Available Today</option>
+                  <option>Available This Week</option>
+                  <option>Currently on Site</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="field-label" for="editRate">Daily Rate (₹)</label>
+                <input class="input" type="number" id="editRate" min="400" max="5000">
+              </div>
+              <div class="field" style="justify-content:flex-end;">
+                <button type="button" class="btn btn-primary" id="saveQuickBtn" style="margin-top:auto;">Save Status</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Add New Portfolio Work -->
+          <section class="card dash-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;">
+              <h2 style="margin:0;font-size:17px;">Upload New Completed Work to Portfolio</h2>
+              <button type="button" class="btn btn-navy btn-sm" id="dashAiTagBtn">✨ Auto-Categorise Note</button>
+            </div>
+            <form id="addPortfolioForm" style="display:flex;flex-direction:column;gap:12px;">
+              <div class="grid-2">
+                <div class="field">
+                  <label class="field-label" for="npTitle">Project Title</label>
+                  <input class="input" id="npTitle" required placeholder="e.g. Terrace Waterproofing &amp; Brick Parapet">
+                </div>
+                <div class="field">
+                  <label class="field-label" for="npLocation">Site Location</label>
+                  <input class="input" id="npLocation" required placeholder="e.g. Baner, Pune">
+                </div>
+              </div>
+              <div class="grid-2">
+                <div class="field">
+                  <label class="field-label" for="npMaterials">Materials Used</label>
+                  <input class="input" id="npMaterials" placeholder="e.g. OPC 53 Cement, Dr. Fixit, Red Clay Bricks">
+                </div>
+                <div class="field">
+                  <label class="field-label" for="npVerifier">Client / Site Supervisor Name (for verification)</label>
+                  <input class="input" id="npVerifier" placeholder="e.g. Mr. Deshpande (Homeowner)">
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label" for="npDesc">Work Description</label>
+                <textarea class="textarea" id="npDesc" required placeholder="Describe what was repaired or built and key quality steps..."></textarea>
+              </div>
+              <div class="grid-2">
+                <div class="field">
+                  <label class="field-label" for="npAfterFile">Completed Work Photo (optional file)</label>
+                  <input class="input" type="file" id="npAfterFile" accept="image/*">
+                </div>
+                <div class="field">
+                  <label class="field-label" for="npBeforeFile">Before Work Photo (optional file)</label>
+                  <input class="input" type="file" id="npBeforeFile" accept="image/*">
+                </div>
+              </div>
+              <div style="display:flex;justify-content:flex-end;">
+                <button type="submit" class="btn btn-primary btn-sm">+ Publish to My Portfolio</button>
+              </div>
+            </form>
+          </section>
+
+          <!-- My Job Applications -->
+          <section class="card dash-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+              <h2 style="margin:0;font-size:17px;">My Job Applications</h2>
+              <a href="jobs.html" class="btn btn-outline btn-sm">Find More Jobs</a>
+            </div>
+            <div id="myApplicationsList" style="display:flex;flex-direction:column;gap:10px;"></div>
+          </section>
+        </div>
+
+        <!-- Right Column: Enquiries & Notifications -->
+        <div>
+          <section class="card dash-card">
+            <h2 style="margin:0 0 12px;font-size:17px;">Direct Client Enquiries</h2>
+            <div id="enquiriesList" style="display:flex;flex-direction:column;gap:12px;"></div>
+          </section>
+
+          <section class="card dash-card">
+            <h2 style="margin:0 0 12px;font-size:17px;">Activity &amp; Notifications</h2>
+            <div id="workerNotifications" style="display:flex;flex-direction:column;gap:10px;"></div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { renderHeader, renderFooter, showToast, escapeHtml } from './js/components.js';
+    import {
+      loadState,
+      getActiveWorkerId,
+      setActiveWorkerId,
+      getWorkerById,
+      updateWorker,
+      addPortfolioProject,
+      updateEnquiryStatus,
+      categorizePortfolioText,
+      readImageFileAsDataUrl
+    } from './js/store.js';
+
+    renderHeader('worker-dashboard');
+    renderFooter();
+
+    const workerSelect = document.getElementById('dashWorkerSelect');
+    let afterDataUrl = '';
+    let beforeDataUrl = '';
+
+    document.getElementById('npAfterFile').addEventListener('change', (e) => readImageFileAsDataUrl(e.target.files[0], (u) => (afterDataUrl = u)));
+    document.getElementById('npBeforeFile').addEventListener('change', (e) => readImageFileAsDataUrl(e.target.files[0], (u) => (beforeDataUrl = u)));
+
+    function hydrateSelect() {
+      const state = loadState();
+      const activeId = getActiveWorkerId();
+      workerSelect.innerHTML = state.workers
+        .map((w) => `<option value="${escapeHtml(w.id)}" ${w.id === activeId ? 'selected' : ''}>${escapeHtml(w.name)} (${escapeHtml(w.id)})</option>`)
+        .join('');
+    }
+
+    function renderDashboard() {
+      const state = loadState();
+      const w = getWorkerById(getActiveWorkerId());
+
+      document.getElementById('viewPublicProfileBtn').href = `worker-profile.html?id=${encodeURIComponent(w.id)}`;
+      document.getElementById('printCardBtn').href = `id-card.html?id=${encodeURIComponent(w.id)}`;
+      document.getElementById('editAvail').value = w.availability;
+      document.getElementById('editRate').value = w.dailyRate;
+
+      const myApps = [];
+      state.jobs.forEach((j) => {
+        (j.applications || []).forEach((a) => {
+          if (a.workerId === w.id) myApps.push({ job: j, app: a });
+        });
+      });
+      const myEnquiries = (state.enquiries || []).filter((e) => e.workerId === w.id);
+
+      document.getElementById('workerKpis').innerHTML = `
+        <div class="card kpi-box"><strong>${w.portfolio?.length || 0}</strong><span>Portfolio Works</span></div>
+        <div class="card kpi-box"><strong>${w.completedJobsCount}</strong><span>Confirmed Jobs</span></div>
+        <div class="card kpi-box"><strong>${myApps.length}</strong><span>Active Applications</span></div>
+        <div class="card kpi-box"><strong>★ ${w.rating}</strong><span>Verified Rating</span></div>
+      `;
+
+      // Applications
+      const appsEl = document.getElementById('myApplicationsList');
+      appsEl.innerHTML = myApps.length
+        ? myApps
+            .map(
+              ({ job, app }) => `<div style="padding:12px;border:1px solid var(--border);border-radius:8px;background:#fcfaf7;">
+                <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:4px;">
+                  <strong>${escapeHtml(job.title)}</strong>
+                  <span class="badge ${app.status === 'Hired' || app.status === 'Completed' ? 'badge-verified' : 'badge-navy'}">${escapeHtml(app.status)}</span>
+                </div>
+                <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:4px;">${escapeHtml(job.locality)}, ${escapeHtml(job.city)} • Quote: ${escapeHtml(app.proposedRate)}</div>
+                <div style="font-size:12.5px;color:var(--text-secondary);">${escapeHtml(app.note)}</div>
+              </div>`
+            )
+            .join('')
+        : '<p style="margin:0;color:var(--text-muted);font-size:13.5px;">No job applications yet. Browse matching local jobs on the Job Board.</p>';
+
+      // Enquiries
+      const enqEl = document.getElementById('enquiriesList');
+      enqEl.innerHTML = '';
+      if (myEnquiries.length === 0) {
+        enqEl.innerHTML = '<p style="margin:0;color:var(--text-muted);font-size:13.5px;">No direct customer enquiries yet.</p>';
+      } else {
+        myEnquiries.forEach((enq) => {
+          const box = document.createElement('div');
+          box.style.cssText = 'padding:12px;border:1px solid var(--border);border-radius:8px;background:#fcfaf7;';
+          box.innerHTML = `
+            <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:4px;">
+              <strong>${escapeHtml(enq.customerName)}</strong>
+              <span class="badge ${enq.status === 'Accepted' ? 'badge-verified' : 'badge-amber'}">${escapeHtml(enq.status)}</span>
+            </div>
+            <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:6px;">${escapeHtml(enq.location)} • ${escapeHtml(enq.preferredDate)} • ${escapeHtml(enq.phone)}</div>
+            <p style="margin:0 0 10px;font-size:13px;color:var(--text-secondary);">${escapeHtml(enq.scope)}</p>
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="btn btn-primary btn-sm accept-enq">Accept Site Visit</button>
+              <button type="button" class="btn btn-outline btn-sm decline-enq">Busy / Decline</button>
+            </div>
+          `;
+          box.querySelector('.accept-enq').addEventListener('click', () => {
+            updateEnquiryStatus(enq.id, 'Accepted');
+            showToast('Enquiry accepted! Customer will be notified.');
+            renderDashboard();
+          });
+          box.querySelector('.decline-enq').addEventListener('click', () => {
+            updateEnquiryStatus(enq.id, 'Declined');
+            renderDashboard();
+          });
+          enqEl.appendChild(box);
+        });
+      }
+
+      // Notifications
+      const notifs = (state.notifications || []).filter((n) => n.target === 'worker').slice(0, 5);
+      document.getElementById('workerNotifications').innerHTML = notifs
+        .map(
+          (n) => `<div style="padding:10px;border-left:3px solid var(--accent);background:var(--bg-inset);border-radius:4px;font-size:13px;">
+            <div>${escapeHtml(n.text)}</div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:3px;">${escapeHtml(n.time)}</div>
+          </div>`
+        )
+        .join('');
+    }
+
+    workerSelect.addEventListener('change', () => {
+      setActiveWorkerId(workerSelect.value);
+      renderDashboard();
+    });
+
+    document.getElementById('saveQuickBtn').addEventListener('click', () => {
+      const id = getActiveWorkerId();
+      updateWorker(id, {
+        availability: document.getElementById('editAvail').value,
+        dailyRate: Number(document.getElementById('editRate').value) || 1000
+      });
+      showToast('Availability & rate updated across public listings!');
+      renderDashboard();
+    });
+
+    document.getElementById('dashAiTagBtn').addEventListener('click', () => {
+      const desc = document.getElementById('npDesc').value.trim() || 'Completed waterproofing and masonry repair work';
+      const res = categorizePortfolioText(desc);
+      if (!document.getElementById('npMaterials').value.trim()) document.getElementById('npMaterials').value = res.materials;
+      document.getElementById('npDesc').value = res.polishedSummary;
+      showToast(`Tagged under ${res.category} with suggested materials!`);
+    });
+
+    document.getElementById('addPortfolioForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const w = getWorkerById(getActiveWorkerId());
+      addPortfolioProject(w.id, {
+        title: document.getElementById('npTitle').value.trim(),
+        location: document.getElementById('npLocation').value.trim(),
+        materials: document.getElementById('npMaterials').value.trim(),
+        verifierName: document.getElementById('npVerifier').value.trim(),
+        description: document.getElementById('npDesc').value.trim(),
+        beforeImage: beforeDataUrl,
+        afterImage: afterDataUrl || 'assets/images/real/w_masonry_1.jpg'
+      });
+      e.target.reset();
+      afterDataUrl = '';
+      beforeDataUrl = '';
+      showToast('Project published to your public portfolio!');
+      renderDashboard();
+    });
+
+    hydrateSelect();
+    renderDashboard();
+  </script>
+</body>
+</html>

@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KAAM-SETU — Digital Worker Identity, Work Portfolio &amp; Employment Platform</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/main.css">
+  <style>
+    .hero {
+      background: linear-gradient(180deg, #ffffff 0%, var(--bg-page) 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 40px 0 48px;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 32px;
+      align-items: center;
+    }
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 11px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      margin-bottom: 14px;
+    }
+    .hero-title {
+      margin: 0 0 14px;
+      font-size: clamp(28px, 3.8vw, 44px);
+      line-height: 1.13;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+    }
+    .hero-sub {
+      margin: 0 0 22px;
+      font-size: 16px;
+      color: var(--text-secondary);
+      max-width: 600px;
+    }
+    .hero-search {
+      display: flex;
+      gap: 8px;
+      padding: 6px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+    }
+    .hero-search input {
+      flex: 1;
+      border: 0;
+      padding: 9px 12px;
+      font-size: 14.5px;
+      background: transparent;
+      min-width: 0;
+    }
+    .hero-search input:focus {
+      outline: none;
+    }
+    .hero-search:focus-within {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 26px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+    }
+    .metric-val {
+      display: block;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+    }
+    .metric-lbl {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .spotlight-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-md);
+    }
+    .trade-tile {
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      text-decoration: none;
+    }
+    .trade-tile strong {
+      font-size: 14.5px;
+      color: var(--text-primary);
+    }
+    .trade-tile span {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+    .bridge-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    .bridge-col {
+      padding: 22px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+    }
+    .bridge-col ul {
+      margin: 12px 0 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+    @media (max-width: 960px) {
+      .hero-grid, .bridge-box {
+        grid-template-columns: 1fr;
+      }
+      .hero-metrics {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="hero">
+      <div class="container hero-grid hero-enter">
+        <div>
+          <span class="hero-kicker" id="heroKicker">DIGITAL WORKER IDENTITY • PORTFOLIO • TRUST</span>
+          <h1 class="hero-title" id="heroTitle">Making Every Skill Visible. Connecting Every Worker to Opportunity.</h1>
+          <p class="hero-sub" id="heroSub">
+            Beyond word-of-mouth and labour nakas — KAAM-SETU gives masons, carpenters, electricians, plumbers, painters, and fabricators a verified digital profile, photo proof of real projects, and a scannable QR identity card.
+          </p>
+
+          <form class="hero-search" id="heroSearchForm" action="discover.html" method="get">
+            <label class="sr-only" for="heroSearchInput">Search workers by trade, skill, city or Worker ID</label>
+            <input type="search" name="q" id="heroSearchInput" placeholder="Search by trade, skill, city or Worker ID (e.g. Mason, Pune, KS-PNQ)...">
+            <button type="button" class="btn btn-subtle" id="heroVoiceBtn" title="Search by voice"><span aria-hidden="true">🎙</span> Voice</button>
+            <button type="submit" class="btn btn-primary" id="heroSearchBtn">Search Workers</button>
+          </form>
+
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+            <a href="create-profile.html" class="btn btn-navy" id="ctaWorkerBtn">Build My Worker Profile</a>
+            <a href="auth.html" class="btn btn-outline" id="ctaCustomerBtn">Customer Login &amp; Booking</a>
+            <a href="ai-tools.html" class="btn btn-subtle">AI Workforce Studio</a>
+          </div>
+
+          <div class="hero-metrics" id="heroMetrics"></div>
+        </div>
+
+        <aside class="spotlight-card" aria-label="Featured Digital Worker Identity">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">
+            <span class="badge badge-verified">✓ Live Digital Worker Identity</span>
+            <span class="mono" style="font-size:12px;color:var(--navy);font-weight:700;">KS-PNQ-2026-0418</span>
+          </div>
+          <div style="display:flex;gap:14px;align-items:center;margin-bottom:14px;">
+            <img src="assets/images/worker-mason.jpg" alt="Ramesh Kulkarni, Master Mason" style="width:76px;height:76px;border-radius:10px;object-fit:cover;border:1px solid var(--border);">
+            <div>
+              <h2 style="margin:0;font-size:18px;font-weight:800;">Ramesh Kulkarni</h2>
+              <div style="color:var(--accent);font-weight:700;font-size:13.5px;">Master Mason &amp; Waterproofing</div>
+              <div style="font-size:12.5px;color:var(--text-muted);">Kothrud, Pune • 14 yrs experience • ★ 4.9 (47 jobs)</div>
+            </div>
+          </div>
+
+          <div id="heroBeforeAfter" style="margin-bottom:12px;"></div>
+          <div style="font-size:12.5px;color:var(--text-secondary);margin-bottom:14px;">
+            <strong>Verified Portfolio:</strong> Exposed-Brick &amp; Plinth Restoration (Bavdhan, Pune) • Slide handle above to inspect before &amp; after.
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;border-top:1px solid var(--border);">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div id="heroQrThumb" style="border:1px solid var(--border);border-radius:6px;padding:3px;background:#fff;"></div>
+              <div style="font-size:11.5px;color:var(--text-muted);line-height:1.35;">
+                <strong style="color:var(--text-primary);display:block;">Scannable Site ID</strong>
+                Scan at gate or WhatsApp to verify real work history.
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <a href="worker-profile.html?id=KS-PNQ-2026-0418" class="btn btn-primary btn-sm">Open Profile</a>
+              <a href="id-card.html?id=KS-PNQ-2026-0418" class="btn btn-outline btn-sm">Print QR Card</a>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- City Coverage Strip (22+ Workers per City) -->
+    <section class="section-sm reveal-up">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">Nationwide City Guilds</span>
+            <h2 class="section-title">Active Local Workforce Across 6 Major Cities</h2>
+          </div>
+          <a href="discover.html" class="btn btn-outline btn-sm">Explore All 132+ Profiles →</a>
+        </div>
+        <div class="grid-3" id="cityCoverageGrid"></div>
+      </div>
+    </section>
+
+    <!-- Trade Categories -->
+    <section class="section-sm">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">Skilled &amp; Semi-Skilled Trades</span>
+            <h2 class="section-title">Explore Verified Local Craftspeople by Trade</h2>
+          </div>
+          <a href="discover.html" class="btn btn-outline btn-sm">Browse All Workers →</a>
+        </div>
+        <div class="grid-4" id="tradeGrid"></div>
+      </div>
+    </section>
+
+    <!-- Featured Workers -->
+    <section class="section-sm">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">Direct Discovery • Zero Middlemen</span>
+            <h2 class="section-title">Featured Skilled Workers with Verified Portfolios</h2>
+          </div>
+          <a href="discover.html" class="btn btn-subtle btn-sm">Compare Workers Side-by-Side →</a>
+        </div>
+        <div class="grid-3" id="featuredWorkersGrid"></div>
+      </div>
+    </section>
+
+    <!-- Problem to Solution Bridge -->
+    <section class="section-sm">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">Why KAAM-SETU Exists</span>
+            <h2 class="section-title">Bridging India’s Informal Workforce Visibility Gap</h2>
+          </div>
+        </div>
+        <div class="bridge-box">
+          <div class="bridge-col" style="background:#fdfaf5;">
+            <span class="badge badge-amber">The Reality Today</span>
+            <h3 style="margin:10px 0 4px;font-size:18px;">Skilled hands, invisible records</h3>
+            <ul>
+              <li>Workers wait daily at local <em>labour nakas</em> relying solely on verbal references.</li>
+              <li>Years of quality masonry, carpentry, electrical, or plumbing work vanish without a permanent portfolio.</li>
+              <li>Homeowners &amp; contractors struggle to judge actual workmanship before hiring.</li>
+              <li>Language barriers keep traditional forms out of reach for field craftspeople.</li>
+            </ul>
+          </div>
+          <div class="bridge-col" style="background:#ffffff;">
+            <span class="badge badge-verified">The KAAM-SETU Ecosystem</span>
+            <h3 style="margin:10px 0 4px;font-size:18px;">Portable digital identity &amp; proof of craft</h3>
+            <ul>
+              <li><strong>Unique Worker ID &amp; QR Card:</strong> Shareable on WhatsApp or printed for site entry.</li>
+              <li><strong>Before &amp; After Portfolio:</strong> Timestamped site photos &amp; client-confirmed work ledger.</li>
+              <li><strong>Voice-Assisted Multilingual Setup:</strong> Dictate skills in Hindi, Marathi, or English.</li>
+              <li><strong>Smart Skill Matching &amp; Fair Rates:</strong> Transparent direct hiring without commission cuts.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Open Jobs Preview -->
+    <section class="section-sm">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">Active Opportunities</span>
+            <h2 class="section-title">Recent Local Work Requirements</h2>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <a href="post-job.html" class="btn btn-primary btn-sm">+ Post Requirement</a>
+            <a href="jobs.html" class="btn btn-outline btn-sm">View All Jobs →</a>
+          </div>
+        </div>
+        <div class="grid-3" id="homeJobsGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { renderHeader, renderFooter, renderWorkerCard, createBeforeAfterElement, escapeHtml } from './js/components.js';
+    import { t } from './js/i18n.js';
+    import { TRADE_CATEGORIES } from './js/data.js';
+    import { loadState } from './js/store.js';
+    import { renderQrSvg } from './js/qr.js';
+
+    renderHeader('home');
+    renderFooter();
+
+    // Apply i18n copy
+    document.getElementById('heroKicker').textContent = t('heroKicker');
+    document.getElementById('heroTitle').textContent = t('heroTitle');
+    document.getElementById('heroSub').textContent = t('heroSub');
+    document.getElementById('heroSearchInput').placeholder = t('searchPlaceholder');
+    document.getElementById('heroSearchBtn').textContent = t('searchBtn');
+    document.getElementById('ctaWorkerBtn').textContent = t('ctaWorker');
+    document.getElementById('ctaCustomerBtn').textContent = t('ctaCustomer');
+
+    const state = loadState();
+    const totalProjects = state.workers.reduce((sum, w) => sum + (w.portfolio?.length || 0), 0);
+    const totalCompleted = state.workers.reduce((sum, w) => sum + (w.completedJobsCount || 0), 0);
+    const uniqueCities = new Set(state.workers.map((w) => w.city)).size;
+
+    document.getElementById('heroMetrics').innerHTML = `
+      <div><span class="metric-val">${state.workers.length}</span><span class="metric-lbl">${escapeHtml(t('statWorkers'))}</span></div>
+      <div><span class="metric-val">${totalProjects}</span><span class="metric-lbl">${escapeHtml(t('statProjects'))}</span></div>
+      <div><span class="metric-val">${totalCompleted}</span><span class="metric-lbl">${escapeHtml(t('statJobsConfirmed'))}</span></div>
+      <div><span class="metric-val">${uniqueCities}+</span><span class="metric-lbl">${escapeHtml(t('statCities'))}</span></div>
+    `;
+
+    // Hero Before/After Slider + QR
+    const ramesh = state.workers.find((w) => w.id === 'KS-PNQ-2026-0418') || state.workers[0];
+    const ba = ramesh.portfolio.find((p) => p.hasBeforeAfter);
+    if (ba) {
+      document.getElementById('heroBeforeAfter').appendChild(createBeforeAfterElement(ba.beforeImage, ba.afterImage, ba.title));
+    }
+    document.getElementById('heroQrThumb').innerHTML = renderQrSvg(`https://kaam-setu.in/worker-profile.html?id=${ramesh.id}`, { size: 58 });
+
+    // City Coverage Grid (shows 22 workers & distinct 3-8 available today per city)
+    const cityGrid = document.getElementById('cityCoverageGrid');
+    const cityStats = {};
+    state.workers.forEach((w) => {
+      if (!cityStats[w.city]) cityStats[w.city] = { total: 0, today: 0 };
+      cityStats[w.city].total += 1;
+      if (w.availability === 'Available Today') cityStats[w.city].today += 1;
+    });
+    Object.entries(cityStats).forEach(([cityName, st]) => {
+      const a = document.createElement('a');
+      a.href = `discover.html?city=${encodeURIComponent(cityName)}`;
+      a.className = 'card card-hover';
+      a.style.cssText = 'padding:16px;display:flex;justify-content:space-between;align-items:center;gap:10px;';
+      a.innerHTML = `
+        <div>
+          <strong style="font-size:16px;display:block;">${escapeHtml(cityName)}</strong>
+          <span style="font-size:12.5px;color:var(--text-muted);">${st.total} verified workers across 8 trades</span>
+        </div>
+        <div style="text-align:right;">
+          <span class="badge badge-verified"><span class="pulse-dot"></span>${st.today} Available Today</span>
+        </div>
+      `;
+      cityGrid.appendChild(a);
+    });
+
+    const hvBtn = document.getElementById('heroVoiceBtn');
+    if (hvBtn) {
+      hvBtn.addEventListener('click', () => {
+        const panel = document.getElementById('vaPanel');
+        if (panel) panel.classList.add('open');
+        const lBtn = document.getElementById('vaListenBtn');
+        if (lBtn) lBtn.click();
+      });
+    }
+
+    // Trade Grid
+    const tradeGrid = document.getElementById('tradeGrid');
+    TRADE_CATEGORIES.forEach((tr) => {
+      const count = state.workers.filter((w) => w.trade === tr.id).length;
+      const a = document.createElement('a');
+      a.href = `discover.html?trade=${encodeURIComponent(tr.id)}`;
+      a.className = 'card card-hover trade-tile';
+      a.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong>${escapeHtml(tr.label)}</strong>
+          <span class="badge badge-neutral">${count}</span>
+        </div>
+        <span>${escapeHtml(tr.countLabel)}</span>
+      `;
+      tradeGrid.appendChild(a);
+    });
+
+    // Featured Workers (first 6)
+    const fwGrid = document.getElementById('featuredWorkersGrid');
+    state.workers.slice(0, 6).forEach((w) => fwGrid.appendChild(renderWorkerCard(w)));
+
+    // Open Jobs (first 3)
+    const hjGrid = document.getElementById('homeJobsGrid');
+    state.jobs.slice(0, 3).forEach((job) => {
+      const card = document.createElement('article');
+      card.className = 'card card-hover';
+      card.style.padding = '16px';
+      card.innerHTML = `
+        <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:8px;">
+          <span class="badge badge-accent">${escapeHtml(job.trade)}</span>
+          <span class="badge ${job.urgency === 'Immediate' ? 'badge-amber' : 'badge-neutral'}">${escapeHtml(job.urgency)}</span>
+        </div>
+        <h3 style="margin:0 0 6px;font-size:15.5px;font-weight:700;">${escapeHtml(job.title)}</h3>
+        <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:10px;">
+          ${escapeHtml(job.locality)}, ${escapeHtml(job.city)} • ${escapeHtml(job.duration)} • ${escapeHtml(job.workType)}
+        </div>
+        <p style="margin:0 0 12px;font-size:13px;color:var(--text-secondary);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">
+          ${escapeHtml(job.description)}
+        </p>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px solid var(--border);">
+          <strong style="color:var(--navy);font-size:13.5px;">₹${job.budgetMin.toLocaleString('en-IN')} – ₹${job.budgetMax.toLocaleString('en-IN')} / ${escapeHtml(job.budgetUnit)}</strong>
+          <a href="jobs.html?job=${encodeURIComponent(job.id)}" class="btn btn-outline btn-sm">View &amp; Apply</a>
+        </div>
+      `;
+      hjGrid.appendChild(card);
+    });
+  </script>
+</body>
+</html>

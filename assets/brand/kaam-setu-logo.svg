@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="KAAM-SETU Logo">
+  <defs>
+    <linearGradient id="ksBrandGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#c95420"/>
+      <stop offset="100%" stop-color="#963810"/>
+    </linearGradient>
+    <linearGradient id="ksNavyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#264673"/>
+      <stop offset="100%" stop-color="#182b47"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#ksNavyGrad)"/>
+  <rect x="4" y="4" width="56" height="56" rx="12" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1.5"/>
+  <!-- Bridge Arch ("Setu") -->
+  <path d="M12 42 C16 24, 48 24, 52 42" fill="none" stroke="url(#ksBrandGrad)" stroke-width="6.5" stroke-linecap="round"/>
+  <!-- Keystone / Craft Diamond -->
+  <polygon points="32,14 38,21 32,28 26,21" fill="#f7f4ee"/>
+  <polygon points="32,17 35,21 32,25 29,21" fill="#c95420"/>
+  <!-- Bridge Pillars & Foundation -->
+  <rect x="14" y="42" width="8" height="9" rx="2" fill="#f7f4ee"/>
+  <rect x="42" y="42" width="8" height="9" rx="2" fill="#f7f4ee"/>
+  <rect x="10" y="49" width="44" height="3.5" rx="1.75" fill="#e8c3b2"/>
+</svg>
